@@ -1650,8 +1650,8 @@ EOF
 
     def test_linear_performance_sort_attributes_of_one_element
       # Ordering the attributes of an element must not cost more than the
-      # attributes themselves: one whole list is indexed per element, not one
-      # list per attribute.
+      # attributes themselves: the whole list is walked once per element, not
+      # once per attribute.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [1000, 5000, 10000, 20000, 40000]
       build = ->(n) {
@@ -1665,8 +1665,8 @@ EOF
 
     def test_linear_performance_sort_children_of_one_parent
       # Ordering the children of an element must not cost more than the
-      # children themselves: one whole list is indexed per parent, not one
-      # list per node.
+      # children themselves: the whole list is walked once per parent, not
+      # once per node.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [1000, 5000, 10000, 20000, 40000]
       build = ->(n) {
@@ -1679,10 +1679,8 @@ EOF
 
     def test_linear_performance_sort_shared_within_one_evaluation
       # A predicate sorts once per candidate node -- string() takes the first
-      # node of its argument in document order -- and every one of those sorts
-      # walks up to the wide parent the candidates hang off.  They must share
-      # the evaluation's index cache, or that parent is indexed once per
-      # candidate.
+      # node of its argument in document order -- and none of those sorts may
+      # walk the children of the wide parent the candidates hang off.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [250, 1250, 2500, 5000, 10000]
       build = ->(n) {
@@ -1744,17 +1742,16 @@ EOF
     end
 
     def test_document_order_reflects_modification_between_matches
-      # Sorting caches the index of every child it looks up, and the cache
-      # lasts for one evaluation.  Reuse one parser, so that a cache held past
-      # an evaluation would be seen by the next one; XPath.match builds a new
-      # parser per call and could never show a stale cache.
+      # Reuse one parser, so that any ordering state kept past an evaluation
+      # would be seen by the next one; XPath.match builds a new parser per
+      # call and could never show stale state.
       doc = Document.new("<root><x id='1'/><x id='2'/><x id='3'/></root>")
       parser = XPathParser.new
       assert_equal(["1", "2", "3"], parser.parse("//x/@id", doc).collect(&:value))
 
       # Move a node rather than add or remove one: inserting or deleting shifts
       # every following sibling alike, which leaves their order intact even
-      # when the indexes are stale.
+      # under a stale ordering.
       moved = doc.root.children[0]
       doc.root.delete(moved)
       doc.root.add(moved)

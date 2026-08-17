@@ -67,7 +67,6 @@ module REXML
       @attlist_mappings = nil
       @document = nil
       @element_namespaces_cache = {}
-      @node_indexes = nil
       @nest = 0
       @strict = strict
     end
@@ -150,25 +149,14 @@ module REXML
 
     def match(path_stack, node)
       @document = node.document
-      # A fresh cache per evaluation, so that a document modified between two
-      # evaluations is not ordered by stale indexes.
-      @node_indexes = {}.compare_by_identity
-      @functions.node_indexes = @node_indexes
       nodeset = [node]
       result = expr(path_stack, nodeset)
       case result
       when Array # nodeset
-        XPathParser.sort(result, @node_indexes)
+        XPathParser.sort(result)
       else
         [result]
       end
-    ensure
-      # Let go of the indexes: they are no use to the next evaluation, and the
-      # cache holds one entry per node it had to look up.  The document itself
-      # stays reachable through @document and @element_namespaces_cache, which
-      # outlive the evaluation.
-      @node_indexes = nil
-      @functions.node_indexes = nil
     end
 
     private
@@ -374,7 +362,7 @@ module REXML
       value = [] unless value.is_a?(Array)
       path_stack.unshift(:node)
       step(path_stack) do
-        [:iterate_nodesets, [XPathParser.sort(value, @node_indexes)]]
+        [:iterate_nodesets, [XPathParser.sort(value)]]
       end
     end
 
@@ -808,114 +796,99 @@ module REXML
       trace(:leave, tag, *args)
     end
 
-    # Sorts before any real child index, so that the attributes of an element
-    # come after the element itself but before its children.
-    ATTRIBUTE_POSITION = -1
-    private_constant :ATTRIBUTE_POSITION
-
     # Reorders an array of nodes so that they are in document order.
     #
     # Node sets are built up as unordered sets by the axis scanners, so they
-    # have to be put back into order here.  A node is keyed on the index it
-    # holds under each of its ancestors, outermost first, so that comparing
-    # two keys compares them at their first differing ancestor.
+    # have to be put back into order here.
+    # Builds the reduced tree spanning the nodes -- each node's walk toward
+    # the root, cut off where it merges into another walk -- and reads the
+    # nodes back off with a depth-first traversal, which meets them in
+    # document order.  Nothing above the nodes' common ancestor is visited.
     #
-    # +node_indexes+ caches the index of every child and attribute that had to
-    # be looked up.  Pass the same one to every sort of an evaluation: a sort
-    # can happen many times per evaluation (Functions#string sorts once per
-    # candidate node), and those sorts usually revisit the same parents.
-    # Passing nothing just means the caching lasts for this one call.
-    def self.sort(array_of_nodes, node_indexes = nil)
+    # The input must not contain the same node twice; an XPath node-set
+    # never does, and the result for one that does is unspecified.
+    def self.sort(array_of_nodes)
       return array_of_nodes if array_of_nodes.size <= 1
-      node_indexes ||= {}.compare_by_identity
-      stop = common_ancestor(array_of_nodes)
-      array_of_nodes.sort_by do |node|
+      nodeset = Set.new.compare_by_identity.merge(array_of_nodes)
+      elements_with_attribute = nil
+      # Keyed by every node of the reduced tree; the value lists the children
+      # it has in that tree, or is nil while it has none.
+      reduced_children = {}.compare_by_identity
+
+      # Each attribute is folded onto its owner element: an attribute has no
+      # place of its own in the child tree, so it is ordered by its element
+      # and emitted right after it.
+      walks = []
+      array_of_nodes.each do |node|
         if node.node_type == :attribute
-          # An attribute has no place of its own in the child tree, so its key
-          # extends that of the element carrying it.
-          ancestor_indexes(node.element, node_indexes, stop) <<
-            ATTRIBUTE_POSITION << attribute_position(node, node_indexes)
+          node = node.element
+          elements_with_attribute ||= Set.new.compare_by_identity
+          elements_with_attribute << node
+        end
+        next if reduced_children.key?(node)
+        reduced_children[node] = nil
+        walks << node
+      end
+
+      # Walk up from all nodes in lockstep, linking each visited node under
+      # its parent.  A walk ends by merging into a visited node or at a
+      # parentless root.  Walks only ever vanish by merging, so a sole
+      # surviving walk stands at a common ancestor of every node, and the
+      # climb can stop there, well below the top of a large document.  The
+      # early stop is sound only while no walk has ended at a parentless
+      # root: after that, the survivor has to keep climbing until it merges,
+      # or its subtree would be traversed beside that root's tree instead of
+      # inside it.
+      tree_roots = []
+      until walks.empty? || (walks.size == 1 && tree_roots.empty?)
+        next_walks = []
+        walks.each do |node|
+          parent = node.parent
+          if parent.nil?
+            tree_roots << node
+          elsif reduced_children.key?(parent)
+            (reduced_children[parent] ||= []) << node
+          else
+            reduced_children[parent] = [node]
+            next_walks << parent
+          end
+        end
+        walks = next_walks
+      end
+
+      # Depth-first traversal of the reduced tree, emitting nodes in document
+      # order: each node, then its attributes, then its children.
+      sorted = []
+      stack = tree_roots.concat(walks).reverse!
+      until stack.empty?
+        node = stack.pop
+        sorted << node if nodeset.include?(node)
+
+        if elements_with_attribute&.include?(node)
+          node.attributes.each_attribute do |attribute|
+            sorted << attribute if nodeset.include?(attribute)
+          end
+        end
+
+        children = reduced_children[node]
+        next unless children
+        if children.size == 1
+          stack << children[0]
         else
-          ancestor_indexes(node, node_indexes, stop)
+          # Every node of the reduced tree is linked under its parent, so
+          # being a key of reduced_children is enough to tell which of the
+          # real children belong to it.
+          in_document_order = []
+          node.each do |child|
+            next unless reduced_children.key?(child)
+            in_document_order << child
+            break if in_document_order.size == children.size
+          end
+          stack.concat(in_document_order.reverse!)
         end
       end
+      sorted
     end
-
-    # The index the node holds under each of its ancestors below +stop+,
-    # outermost first.  Ancestors at or above +stop+ are shared by every node
-    # being sorted, so their indexes are equal and need not be looked up.
-    def self.ancestor_indexes(node, node_indexes, stop = nil)
-      indexes = []
-      while (parent = node.parent)
-        break if node.equal?(stop)
-        indexes << child_index_of(node, parent, node_indexes)
-        node = parent
-      end
-      indexes.reverse!
-    end
-    private_class_method :ancestor_indexes
-
-    # Lowest ancestor-or-self shared by every node in +nodes+, or nil if they
-    # do not share a tree.  Uses only #parent links so wide ancestors above the
-    # result are never walked.
-    def self.common_ancestor(nodes)
-      chain = []
-      ancestors = {}.compare_by_identity
-      node = nodes[0]
-      node = node.element if node.node_type == :attribute
-      while node
-        ancestors[node] = chain.size
-        chain << node
-        node = node.parent
-      end
-      lca_index = 0
-      nodes.each do |n|
-        n = n.element if n.node_type == :attribute
-        until (idx = ancestors[n])
-          return nil unless (n = n.parent)
-        end
-        lca_index = idx if idx > lca_index
-      end
-      chain[lca_index]
-    end
-    private_class_method :common_ancestor
-
-    # Where the attribute sits among the attributes of its element.  XPath 1.0
-    # leaves the relative order of those implementation dependent, but document
-    # order is a total ordering, so they do need one; this keeps them in the
-    # order they were written in.
-    def self.attribute_position(attribute, node_indexes)
-      position = node_indexes[attribute]
-      return position if position
-
-      # Index the whole attribute list at once, for the same reason the child
-      # list is indexed at once: a node set often holds every attribute of an
-      # element, and looking each one up on its own is quadratic.
-      i = 0
-      attribute.element.attributes.each_attribute do |other|
-        node_indexes[other] ||= i
-        i += 1
-      end
-      node_indexes[attribute]
-    end
-    private_class_method :attribute_position
-
-    # Index the whole child list at once.  A node set normally has many nodes
-    # under the same few parents, and walking that list once per node is what
-    # made sorting quadratic in the number of children.
-    def self.child_index_of(node, parent, node_indexes)
-      index = node_indexes[node]
-      return index if index
-
-      # Iterate the parent rather than its #children, which hands out a copy.
-      # Keep the first index of a node, as Parent#index does: a child list is
-      # not supposed to hold the same node twice, but Parent lets it happen,
-      # and the rest of REXML reads such a node as being at the first of its
-      # positions.
-      parent.each_with_index {|child, i| node_indexes[child] ||= i }
-      node_indexes[node]
-    end
-    private_class_method :child_index_of
 
     # Scanner for descendant-or-self axis
     def descendant_or_self(nodeset, tester, selector)
