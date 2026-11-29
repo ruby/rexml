@@ -696,6 +696,14 @@
       </header>
       <dl>
 
+        <dt id="ENTITY_NAME_PATTERN">ENTITY_NAME_PATTERN</dt>
+
+        <dd>
+
+          
+        </dd>
+
+
         <dt id="EREFERENCE">EREFERENCE</dt>
 
         <dd>
@@ -843,7 +851,7 @@
 
 
           <div class="method-source-code" id="check-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 116</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 117</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span>.<span class="ruby-identifier">check</span> <span class="ruby-identifier">string</span>, <span class="ruby-identifier">pattern</span>, <span class="ruby-identifier">doctype</span> = <span class="ruby-keyword">nil</span>
 
   <span class="ruby-comment"># illegal anywhere</span>
@@ -888,7 +896,7 @@
       <span class="ruby-keyword">else</span>
         <span class="ruby-identifier">raise</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Illegal character </span><span class="ruby-string">#{</span><span class="ruby-identifier">string</span>.<span class="ruby-identifier">inspect</span><span class="ruby-string">}</span><span class="ruby-string"> in raw string </span><span class="ruby-string">#{</span><span class="ruby-identifier">string</span>.<span class="ruby-identifier">inspect</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
       <span class="ruby-keyword">end</span>
-    <span class="ruby-keyword">elsif</span> <span class="ruby-operator">!</span>(<span class="ruby-regexp">/</span><span class="ruby-regexp">\A</span><span class="ruby-regexp">#{</span><span class="ruby-constant">Entity</span><span class="ruby-operator">::</span><span class="ruby-constant">NAME</span><span class="ruby-regexp">}</span><span class="ruby-regexp">\z</span><span class="ruby-regexp">/um</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-identifier">value</span>))
+    <span class="ruby-keyword">elsif</span> <span class="ruby-operator">!</span>(<span class="ruby-constant">ENTITY_NAME_PATTERN</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-identifier">value</span>))
       <span class="ruby-identifier">raise</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Illegal character \&quot;</span><span class="ruby-string">#{</span><span class="ruby-identifier">string</span>[<span class="ruby-identifier">index</span>]<span class="ruby-string">}</span><span class="ruby-string">\&quot; in raw string </span><span class="ruby-string">#{</span><span class="ruby-identifier">string</span>.<span class="ruby-identifier">inspect</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
     <span class="ruby-keyword">end</span>
 
@@ -942,7 +950,7 @@
 
 
           <div class="method-source-code" id="expand-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 404</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 405</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span>.<span class="ruby-identifier">expand</span>(<span class="ruby-identifier">ref</span>, <span class="ruby-identifier">doctype</span>, <span class="ruby-identifier">filter</span>, <span class="ruby-value">expanding:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">ref</span>[<span class="ruby-value">1</span>] <span class="ruby-operator">==</span> <span class="ruby-string">?</span><span class="ruby-string">#</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">ref</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">==</span> <span class="ruby-string">?</span><span class="ruby-string">x</span>
@@ -1006,7 +1014,7 @@
 
 
           <div class="method-source-code" id="expand_character_reference-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 395</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 396</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span>.<span class="ruby-identifier">expand_character_reference</span>(<span class="ruby-identifier">code_point</span>, <span class="ruby-identifier">reference</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">code_point</span>
   <span class="ruby-keyword">when</span> <span class="ruby-operator">*</span><span class="ruby-constant">VALID_CHAR</span>
@@ -1060,7 +1068,7 @@
 
 
           <div class="method-source-code" id="new-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 79</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 80</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">initialize</span>(<span class="ruby-identifier">arg</span>, <span class="ruby-identifier">respect_whitespace</span>=<span class="ruby-keyword">false</span>, <span class="ruby-identifier">parent</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">raw</span>=<span class="ruby-keyword">nil</span>,
   <span class="ruby-identifier">entity_filter</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">illegal</span>=<span class="ruby-constant">NEEDS_A_SECOND_CHECK</span> )
 
@@ -1167,7 +1175,7 @@
 
 
           <div class="method-source-code" id="normalize-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 351</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 352</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">normalize</span>( <span class="ruby-identifier">input</span>, <span class="ruby-identifier">doctype</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">entity_filter</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">input</span>.<span class="ruby-identifier">to_s</span>
   <span class="ruby-comment"># Doing it like this rather than in a loop improves the speed</span>
@@ -1236,7 +1244,7 @@
 
 
           <div class="method-source-code" id="read_with_substitution-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 339</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 340</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">read_with_substitution</span>( <span class="ruby-identifier">input</span>, <span class="ruby-identifier">illegal</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-constant">Kernel</span>.<span class="ruby-identifier">warn</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">#{</span><span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">.read_with_substitution is deprecated. </span><span class="ruby-string">&quot;</span> <span class="ruby-operator">+</span>
               <span class="ruby-string">&quot;</span><span class="ruby-string">Use </span><span class="ruby-string">#{</span><span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">.unnormalize instead.</span><span class="ruby-string">&quot;</span>, <span class="ruby-value">uplevel</span><span class="ruby-value">:</span> <span class="ruby-value">1</span>)
@@ -1293,7 +1301,7 @@
 
 
           <div class="method-source-code" id="unnormalize-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 376</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 377</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">unnormalize</span>( <span class="ruby-identifier">string</span>, <span class="ruby-identifier">doctype</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">filter</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">illegal</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-value">entity_expansion_text_limit:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">expanding:</span> <span class="ruby-keyword">nil</span> )
   <span class="ruby-identifier">entity_expansion_text_limit</span> ||= <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_text_limit</span>
   <span class="ruby-identifier">sum</span> = <span class="ruby-value">0</span>
@@ -1366,7 +1374,7 @@
 
 
           <div class="method-source-code" id="3C-3C-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 189</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 190</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">&lt;&lt;</span>( <span class="ruby-identifier">to_append</span> )
   <span class="ruby-ivar">@string</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">to_append</span>.<span class="ruby-identifier">gsub</span>( <span class="ruby-regexp">/\r\n?/</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">\n</span><span class="ruby-string">&quot;</span> )
   <span class="ruby-identifier">clear_cache</span>
@@ -1419,7 +1427,7 @@
 
 
           <div class="method-source-code" id="3C-3D-3E-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 198</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 199</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">&lt;=&gt;</span>( <span class="ruby-identifier">other</span> )
   <span class="ruby-identifier">to_s</span>() <span class="ruby-operator">&lt;=&gt;</span> <span class="ruby-identifier">other</span>.<span class="ruby-identifier">to_s</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1468,7 +1476,7 @@
 
 
           <div class="method-source-code" id="clone-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 179</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 180</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">clone</span>
   <span class="ruby-constant">Text</span>.<span class="ruby-identifier">new</span>(<span class="ruby-keyword">self</span>, <span class="ruby-keyword">true</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1517,7 +1525,7 @@
 
 
           <div class="method-source-code" id="doctype-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 202</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 203</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">doctype</span>
   <span class="ruby-ivar">@parent</span>&amp;.<span class="ruby-identifier">document</span>&amp;.<span class="ruby-identifier">doctype</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1566,7 +1574,7 @@
 
 
           <div class="method-source-code" id="empty-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 174</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 175</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">empty?</span>
   <span class="ruby-ivar">@string</span>.<span class="ruby-identifier">size</span><span class="ruby-operator">==</span><span class="ruby-value">0</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1615,7 +1623,7 @@
 
 
           <div class="method-source-code" id="indent_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 271</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 272</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">indent_text</span>(<span class="ruby-identifier">string</span>, <span class="ruby-identifier">level</span>=<span class="ruby-value">1</span>, <span class="ruby-identifier">style</span>=<span class="ruby-string">&quot;</span><span class="ruby-string">\t</span><span class="ruby-string">&quot;</span>, <span class="ruby-identifier">indentfirstline</span>=<span class="ruby-keyword">true</span>)
   <span class="ruby-constant">Kernel</span>.<span class="ruby-identifier">warn</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">#{</span><span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">#indent_text is deprecated. See REXML::Formatters</span><span class="ruby-string">&quot;</span>, <span class="ruby-value">uplevel</span><span class="ruby-value">:</span> <span class="ruby-value">1</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">string</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">level</span> <span class="ruby-operator">&lt;</span> <span class="ruby-value">0</span>
@@ -1674,7 +1682,7 @@
 
 
           <div class="method-source-code" id="inspect-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 225</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 226</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">inspect</span>
   <span class="ruby-ivar">@string</span>.<span class="ruby-identifier">inspect</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1723,7 +1731,7 @@
 
 
           <div class="method-source-code" id="node_type-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 170</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 171</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">node_type</span>
   <span class="ruby-value">:</span><span class="ruby-value">text</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1772,7 +1780,7 @@
 
 
           <div class="method-source-code" id="parent-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 110</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 111</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">parent=</span> <span class="ruby-identifier">parent</span>
   <span class="ruby-keyword">super</span>(<span class="ruby-identifier">parent</span>)
   <span class="ruby-constant">Text</span>.<span class="ruby-identifier">check</span>(<span class="ruby-ivar">@string</span>, <span class="ruby-constant">NEEDS_A_SECOND_CHECK</span>) <span class="ruby-keyword">if</span> <span class="ruby-ivar">@raw</span> <span class="ruby-keyword">and</span> <span class="ruby-ivar">@parent</span>
@@ -1827,7 +1835,7 @@
 
 
           <div class="method-source-code" id="to_s-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 220</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 221</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">to_s</span>
   <span class="ruby-keyword">return</span> <span class="ruby-ivar">@string</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@raw</span>
   <span class="ruby-ivar">@normalized</span> ||= <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">normalize</span>( <span class="ruby-ivar">@string</span>, <span class="ruby-identifier">doctype</span>, <span class="ruby-ivar">@entity_filter</span> )
@@ -1887,7 +1895,7 @@
 
 
           <div class="method-source-code" id="value-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 242</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 243</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">value</span>
   <span class="ruby-ivar">@unnormalized</span> ||= <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">unnormalize</span>(<span class="ruby-ivar">@string</span>, <span class="ruby-identifier">doctype</span>,
                                       <span class="ruby-value">entity_expansion_text_limit</span><span class="ruby-value">:</span> <span class="ruby-identifier">document</span>&amp;.<span class="ruby-identifier">entity_expansion_text_limit</span>)
@@ -1947,7 +1955,7 @@
 
 
           <div class="method-source-code" id="value-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 254</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 255</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">value=</span>( <span class="ruby-identifier">val</span> )
   <span class="ruby-ivar">@string</span> = <span class="ruby-identifier">val</span>.<span class="ruby-identifier">gsub</span>( <span class="ruby-regexp">/\r\n?/</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">\n</span><span class="ruby-string">&quot;</span> )
   <span class="ruby-identifier">clear_cache</span>
@@ -2004,7 +2012,7 @@
 
 
           <div class="method-source-code" id="wrap-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 260</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 261</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">wrap</span>(<span class="ruby-identifier">string</span>, <span class="ruby-identifier">width</span>, <span class="ruby-identifier">addnewline</span>=<span class="ruby-keyword">false</span>)
   <span class="ruby-comment"># Recursively wrap string at width.</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">string</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">string</span>.<span class="ruby-identifier">length</span> <span class="ruby-operator">&lt;=</span> <span class="ruby-identifier">width</span>
@@ -2060,7 +2068,7 @@
 
 
           <div class="method-source-code" id="write-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 288</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 289</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">write</span>( <span class="ruby-identifier">writer</span>, <span class="ruby-identifier">indent</span>=-<span class="ruby-value">1</span>, <span class="ruby-identifier">transitive</span>=<span class="ruby-keyword">false</span>, <span class="ruby-identifier">ie_hack</span>=<span class="ruby-keyword">false</span> )
   <span class="ruby-constant">Kernel</span>.<span class="ruby-identifier">warn</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">#{</span><span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">#write is deprecated.  See REXML::Formatters</span><span class="ruby-string">&quot;</span>, <span class="ruby-value">uplevel</span><span class="ruby-value">:</span> <span class="ruby-value">1</span>)
   <span class="ruby-identifier">formatter</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">indent</span> <span class="ruby-operator">&gt;</span> -<span class="ruby-value">1</span>
@@ -2118,7 +2126,7 @@
 
 
           <div class="method-source-code" id="write_with_substitution-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 318</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 319</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">write_with_substitution</span> <span class="ruby-identifier">out</span>, <span class="ruby-identifier">input</span>
   <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">input</span>.<span class="ruby-identifier">clone</span>
   <span class="ruby-comment"># Doing it like this rather than in a loop improves the speed</span>
@@ -2187,7 +2195,7 @@
 
 
           <div class="method-source-code" id="xpath-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 300</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 301</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">xpath</span>
   <span class="ruby-ivar">@parent</span>.<span class="ruby-identifier">xpath</span> <span class="ruby-operator">+</span> <span class="ruby-string">&quot;</span><span class="ruby-string">/text()</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span></pre>
