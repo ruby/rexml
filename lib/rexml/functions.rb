@@ -65,7 +65,7 @@ module REXML
 
     # Returns the size of the given list of nodes.
     def count( node_set )
-      node_set.size
+      require_node_set("count", node_set).size
     end
 
     # Since REXML is non-validating, this method is not implemented as it
@@ -75,14 +75,17 @@ module REXML
     end
 
     def local_name(node_set=nil)
+      node_set = require_node_set("local-name", node_set, optional: true)
       target_named_node(node_set)&.local_name || ""
     end
 
     def namespace_uri( node_set=nil )
+      node_set = require_node_set("namespace-uri", node_set, optional: true)
       target_named_node(node_set)&.namespace || ""
     end
 
     def name( node_set=nil )
+      node_set = require_node_set("name", node_set, optional: true)
       target_named_node(node_set)&.expanded_name || ""
     end
 
@@ -407,9 +410,28 @@ module REXML
     end
 
     def sum( nodes )
-      nodes = [nodes] unless nodes.kind_of? Array
+      nodes = require_node_set("sum", nodes)
       nodes.inject(0) { |r,n| r + number(string(n)) }
     end
+
+    def require_node_set(function_name, value, optional: false)
+      return nil if optional && value.nil?
+      return value if value.is_a?(Array)
+      return [value] if value.is_a?(REXML::Node)
+      raise TypeError,
+            "#{function_name}() expected a node-set, got a #{xpath_value_kind(value)}"
+    end
+    private :require_node_set
+
+    def xpath_value_kind(value)
+      case value
+      when String then "string"
+      when Numeric then "number"
+      when true, false then "boolean"
+      else value.class.name
+      end
+    end
+    private :xpath_value_kind
 
     def floor( number )
       number = number(number)

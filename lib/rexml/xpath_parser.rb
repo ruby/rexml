@@ -241,7 +241,10 @@ module REXML
           end
         when :literal
           trace(:literal, path_stack, nodeset) if @debug
-          return path_stack.shift
+          value = path_stack.shift
+          return value if path_stack.empty?
+
+          nodeset = apply_remaining_predicates(path_stack, value)
         when :attribute
           nodeset = step(path_stack, any_type: :attribute) do
             nodesets = nodeset.map do |node|
@@ -377,10 +380,27 @@ module REXML
     end
 
     def apply_remaining_predicates(path_stack, value)
-      value = [] unless value.is_a?(Array)
+      value = node_set_value(value)
       path_stack.unshift(:node)
       step(path_stack) do
         [:iterate_nodesets, [XPathParser.sort(value, @node_indexes)]]
+      end
+    end
+
+    # A step or predicate needs a node-set. A string, number, or boolean
+    # used there used to become an empty node-set (rexml#350).
+    def node_set_value(value)
+      return value if value.is_a?(Array)
+      return [value] if value.is_a?(Node)
+      raise TypeError, "expected a node-set, got a #{xpath_value_kind(value)}"
+    end
+
+    def xpath_value_kind(value)
+      case value
+      when String then "string"
+      when Numeric then "number"
+      when true, false then "boolean"
+      else value.class.name
       end
     end
 
