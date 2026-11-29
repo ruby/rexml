@@ -21,6 +21,7 @@ module REXML
     attr_accessor :raw
 
     NEEDS_A_SECOND_CHECK = /(<|&((#{Entity::NAME});|(#0*((?:\d+)|(?:x[a-fA-F0-9]+)));)?)/um
+    ENTITY_NAME_PATTERN = /\A#{Entity::NAME}\z/um
     NUMERICENTITY = /&#0*((?:\d+)|(?:x[a-fA-F0-9]+));/
     VALID_CHAR = [
       0x9, 0xA, 0xD,
@@ -157,7 +158,7 @@ module REXML
           else
             raise "Illegal character #{string.inspect} in raw string #{string.inspect}"
           end
-        elsif !(/\A#{Entity::NAME}\z/um.match?(value))
+        elsif !(ENTITY_NAME_PATTERN.match?(value))
           raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
         end
 
