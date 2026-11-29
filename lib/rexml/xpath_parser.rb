@@ -1154,7 +1154,7 @@ module REXML
           compare(node_string1, op, node_string2)
         end
       elsif set1.kind_of? Array or set2.kind_of? Array
-        if [set1, set2].any? {|value| value == true or value == false}
+        if set1 == true or set1 == false or set2 == true or set2 == false
           # If one object to be compared is a node-set and the other is
           # a boolean, then the comparison will be true if and only if
           # the result of performing the comparison on the boolean and

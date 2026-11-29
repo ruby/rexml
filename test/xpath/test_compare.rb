@@ -85,11 +85,8 @@ module REXMLTests
 <root>
 </root>
           XML
-          assert_equal([[true], [false]],
-                       [
-                         match(xml, "/root/child=false()"),
-                         match(xml, "false()!=/root/child"),
-                       ])
+          assert_equal([true], match(xml, "/root/child=false()"))
+          assert_equal([false], match(xml, "false()!=/root/child"))
         end
 
         def test_string_number_like
@@ -99,11 +96,8 @@ module REXMLTests
   <child>100</child>
 </root>
           XML
-          assert_equal([[false], [true]],
-                       [
-                         match(xml, "/root/child='100.0'"),
-                         match(xml, "'100'=/root/child"),
-                       ])
+          assert_equal([false], match(xml, "/root/child='100.0'"))
+          assert_equal([true], match(xml, "'100'=/root/child"))
         end
       end
 
@@ -227,11 +221,8 @@ module REXMLTests
   <child/>
 </root>
           XML
-          assert_equal([[false], [true]],
-                       [
-                         match(xml, "false()>/root/child"),
-                         match(xml, "true()>/root/nonexistent"),
-                       ])
+          assert_equal([false], match(xml, "false()>/root/child"))
+          assert_equal([true], match(xml, "true()>/root/nonexistent"))
         end
 
         def test_number_left
@@ -242,11 +233,8 @@ module REXMLTests
   <child>300</child>
 </root>
           XML
-          assert_equal([[false], [true]],
-                       [
-                         match(xml, "150>/root/child"),
-                         match(xml, "250>/root/child"),
-                       ])
+          assert_equal([false], match(xml, "150>/root/child"))
+          assert_equal([true], match(xml, "250>/root/child"))
         end
 
         def test_string_left
@@ -257,11 +245,8 @@ module REXMLTests
   <child>300</child>
 </root>
           XML
-          assert_equal([[false], [true]],
-                       [
-                         match(xml, "'150'>/root/child"),
-                         match(xml, "'250'>/root/child"),
-                       ])
+          assert_equal([false], match(xml, "'150'>/root/child"))
+          assert_equal([true], match(xml, "'250'>/root/child"))
         end
 
         def test_predicate_number_left
