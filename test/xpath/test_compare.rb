@@ -78,6 +78,27 @@ module REXMLTests
           assert_equal([false],
                        match(xml, "/root/child='nonexistent'"))
         end
+
+        def test_boolean_empty
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+</root>
+          XML
+          assert_equal([true], match(xml, "/root/child=false()"))
+          assert_equal([false], match(xml, "false()!=/root/child"))
+        end
+
+        def test_string_number_like
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <child>100</child>
+</root>
+          XML
+          assert_equal([false], match(xml, "/root/child='100.0'"))
+          assert_equal([true], match(xml, "'100'=/root/child"))
+        end
       end
 
       class TestBoolean < self
@@ -191,6 +212,53 @@ module REXMLTests
           XML
           assert_equal([false],
                        match(xml, "/root/child>'200'"))
+        end
+
+        def test_boolean_left
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <child/>
+</root>
+          XML
+          assert_equal([false], match(xml, "false()>/root/child"))
+          assert_equal([true], match(xml, "true()>/root/nonexistent"))
+        end
+
+        def test_number_left
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <child>200</child>
+  <child>300</child>
+</root>
+          XML
+          assert_equal([false], match(xml, "150>/root/child"))
+          assert_equal([true], match(xml, "250>/root/child"))
+        end
+
+        def test_string_left
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <child>200</child>
+  <child>300</child>
+</root>
+          XML
+          assert_equal([false], match(xml, "'150'>/root/child"))
+          assert_equal([true], match(xml, "'250'>/root/child"))
+        end
+
+        def test_predicate_number_left
+          xml = <<-XML
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <item price="5"/>
+  <item price="50"/>
+</root>
+          XML
+          assert_equal(["5"],
+                       match(xml, "/root/item[10>@price]").collect {|item| item.attributes["price"]})
         end
       end
 
