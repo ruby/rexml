@@ -353,10 +353,8 @@ module REXML
           end
           @functions.context = target_context
 
-          # TODO: Maybe, this is not XPath spec behavior.
-          # This behavior must be reconsidered.
           func_name = func_name.tr('_', '-') unless strict?
-          result = @functions.call(func_name, args: args, fallback: [])
+          result = @functions.call(func_name, args: args)
 
           return result if path_stack.empty?
 
