@@ -277,7 +277,7 @@ module REXMLTests
     # also from a file.  It then checks each xpath against the source file.
     def test_more
       xmlsource   = fixture_path("testsrc.xml")
-      xpathtests  = fixture_path("xp.tst")
+      xpathtests  = fixture_path("xp.txt")
 
       doc = File.open(xmlsource) {|f| REXML::Document.new(f) }
       #results = ""
