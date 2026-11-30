@@ -265,7 +265,7 @@ module REXML
             path = path[1..-1]
           end
         end
-        RelativeLocationPath( path, parsed ) if path.size > 0
+        RelativeLocationPath( path, parsed )
       end
 
       #RelativeLocationPath
@@ -564,19 +564,18 @@ module REXML
       #| '-' UnaryExpr
       #| UnionExpr
       def UnaryExpr path, parsed
-        path =~ /^(\-*)/
+        original_path = path
+        path = path.lstrip
+        path =~ /\A((?:-\s*)*)/
+        negative = $1.count("-").odd?
         path = $'
-        if $1 and (($1.size % 2) != 0)
-          mult = -1
-        else
-          mult = 1
-        end
-        parsed << :neg if mult < 0
 
         n = []
-        path = UnionExpr( path, n )
+        rest = UnionExpr( path, n )
+        return original_path if rest == path
+        parsed << :neg if negative
         parsed.concat( n )
-        path
+        rest
       end
 
       #| UnionExpr '|' PathExpr
@@ -601,11 +600,13 @@ module REXML
       #| LocationPath
       #| FilterExpr ('/' | '//') RelativeLocationPath
       def PathExpr path, parsed
+        original_path = path
         path = path.lstrip
         n = []
         rest = FilterExpr( path, n )
         if rest == path
           rest = LocationPath(rest, n)
+          return original_path if rest == path
         else
           if /\A\s*\//.match?(rest)
             rest = rest.lstrip
