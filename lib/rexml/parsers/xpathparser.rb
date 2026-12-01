@@ -566,9 +566,9 @@ module REXML
       def UnaryExpr path, parsed
         original_path = path
         path = path.lstrip
-        path =~ /\A((?:-\s*)*)/
-        negative = $1.count("-").odd?
-        path = $'
+        match_data = /\A((?:-\s*)*)/.match(path)
+        negative = match_data[1].count("-").odd?
+        path = match_data.post_match
 
         n = []
         rest = UnionExpr( path, n )
