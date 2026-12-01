@@ -256,14 +256,11 @@ module REXMLTests
 
     def test_string_small_float
       doc = REXML::Document.new("<a/>")
-      assert_equal(["0.00001", "-0.00001", "0.0000123", "0.0000000001", 0.00001],
-                   [
-                     REXML::XPath.first(doc, "string(0.00001)"),
-                     REXML::XPath.first(doc, "string(-0.00001)"),
-                     REXML::XPath.first(doc, "string(0.0000123)"),
-                     REXML::XPath.first(doc, "string(1 div 10000000000)"),
-                     REXML::XPath.first(doc, "number(string(0.00001))"),
-                   ])
+      assert_equal("0.00001", REXML::XPath.first(doc, "string(0.00001)"))
+      assert_equal("-0.00001", REXML::XPath.first(doc, "string(-0.00001)"))
+      assert_equal("0.0000123", REXML::XPath.first(doc, "string(0.0000123)"))
+      assert_equal("0.0000000001", REXML::XPath.first(doc, "string(1 div 10000000000)"))
+      assert_equal(0.00001, REXML::XPath.first(doc, "number(string(0.00001))"))
     end
 
     # Submitted by Kou
