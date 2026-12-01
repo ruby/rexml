@@ -161,7 +161,15 @@ module REXML
             if object == integer
               "%d" % integer
             else
-              object.to_s
+              str = object.to_s
+              if str.include?("e-")
+                sign = str.start_with?("-") ? "-" : ""
+                mantissa, exp = str.delete_prefix("-").split("e-", 2)
+                digits = mantissa.delete(".").sub(/0+\z/, "")
+                "#{sign}0.#{'0' * (exp.to_i - 1)}#{digits}"
+              else
+                str
+              end
             end
           end
         else
