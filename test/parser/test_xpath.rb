@@ -226,6 +226,40 @@ module REXMLTests
                    parser.parse("a = 'b\n| c'"))
     end
 
+    def test_unary_minus_with_spaces
+      parser = REXML::Parsers::XPathParser.new
+      assert_equal(
+        parser.parse('(-6) div -3'),
+        parser.parse(' ( - 6 ) div - 3 '),
+      )
+      assert_equal(
+        parser.parse('--6'),
+        parser.parse(' - - 6 '),
+      )
+      assert_equal(
+        parser.parse('-6'),
+        parser.parse(' -6'),
+      )
+      assert_equal(
+        parser.parse('//v[-1]'),
+        parser.parse('//v[ -1 ]'),
+      )
+      assert_equal(
+        parser.parse('//v[1] - --1'),
+        parser.parse('//v[1] - - - 1'),
+      )
+    end
+
+    def test_unary_minus_without_operand
+      parser = REXML::Parsers::XPathParser.new
+      assert_raise(REXML::ParseException) do
+        parser.parse('-')
+      end
+      assert_raise(REXML::ParseException) do
+        parser.parse(' - - ')
+      end
+    end
+
     def test_mult_asterisk_without_surrounding_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(parser.parse("1 * 2 * 3"), parser.parse("1*2*3"))
