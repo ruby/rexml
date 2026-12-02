@@ -367,14 +367,28 @@ Coffee beans
 
     def test_unregistered_method
       doc = Document.new("<root/>")
-      assert_nil(XPath::first(doc.root, "to_s()"))
+      assert_raise(ArgumentError) { XPath::first(doc.root, "to_s()") }
     end
 
     def test_underscored_function_name_in_strict_mode
       doc = Document.new("<root/>")
       assert_equal(["root"], XPath::match(doc, "local_name(*)"))
       assert_equal(["root"], XPath::match(doc, "local-name(*)", nil, {}, strict: true))
-      assert_equal([], XPath::match(doc, "local_name(*)", nil, {}, strict: true))
+      assert_raise(ArgumentError) do
+        XPath::match(doc, "local_name(*)", nil, {}, strict: true)
+      end
+    end
+
+    def test_misspelled_function_name
+      doc = Document.new("<foo><namae>bar</namae><bar/></foo>")
+      error = assert_raise(ArgumentError) do
+        XPath.match(doc, "//foo[positoin()=1]")
+      end
+      assert_equal("Unknown XPath function: positoin", error.message)
+      error = assert_raise(ArgumentError) do
+        XPath.match(doc, '//*[namae()="bar"]')
+      end
+      assert_equal("Unknown XPath function: namae", error.message)
     end
 
     def test_nonexistent_function
@@ -385,11 +399,9 @@ Coffee beans
       assert_equal(3, Functions.call(:'string-length', args: ['abc']))
 
       doc = Document.new("<root><nonexistent/></root>")
-      # TODO: Maybe, this is not XPath spec behavior.
-      # This behavior must be reconsidered.
-      assert_nil(XPath::first(doc.root, "nonexistent()"))
-      assert_empty(XPath::match(doc.root, "nonexistent()"))
-      assert_empty(XPath::match(doc, "42()/*"))
+      assert_raise(ArgumentError) { XPath::first(doc.root, "nonexistent()") }
+      assert_raise(ArgumentError) { XPath::match(doc.root, "nonexistent()") }
+      assert_raise(ArgumentError) { XPath::match(doc, "42()/*") }
       assert_equal(3, Functions.send('string_length', 'abc'))
       assert_equal(3, Functions.send(:string_length, 'abc'))
       assert_empty(Functions.send(:nonexistent))
