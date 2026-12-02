@@ -180,6 +180,63 @@ module REXMLTests
       )
     end
 
+    def test_line_breaks_between_tokens
+      parser = REXML::Parsers::XPathParser.new
+      assert_equal(
+        parser.parse('//a[1]'),
+        parser.parse("//a[\n1\n]"),
+      )
+      assert_equal(
+        parser.parse('//a[count(b) > 1]'),
+        parser.parse("//a[\ncount(b) > 1\n]"),
+      )
+      assert_equal(
+        parser.parse('//a[@b = "c"]'),
+        parser.parse("//a[@b =\n\"c\"]"),
+      )
+      assert_equal(
+        parser.parse('//a[@b = $c]'),
+        parser.parse("//a[@b =\n$c]"),
+      )
+      assert_equal(
+        parser.parse('//a[ancestor::b]/*'),
+        parser.parse("//a[\nancestor::b]/\n*"),
+      )
+      assert_equal(
+        parser.parse('//a = (1 + 2)'),
+        parser.parse("//a =\n(1 + 2)"),
+      )
+    end
+
+    def test_line_breaks_in_literal
+      parser = REXML::Parsers::XPathParser.new
+      assert_equal([:literal, "a\n1"],
+                   parser.parse("\"a\n1\""))
+      assert_equal([:literal, "a\nb(c)"],
+                   parser.parse("'a\nb(c)'"))
+      assert_equal([:function, "concat", [[:literal, "a"], [:literal, "b\n$c"]]],
+                   parser.parse("concat('a', 'b\n$c')"))
+      assert_equal([:eq,
+                    [:child, :qname, "", "a"],
+                    [:literal, "b\n* c"]],
+                   parser.parse("a = 'b\n* c'"))
+      assert_equal([:eq,
+                    [:child, :qname, "", "a"],
+                    [:literal, "b\n| c"]],
+                   parser.parse("a = 'b\n| c'"))
+    end
+
+    def test_qname_must_start_at_the_beginning_of_the_expression
+      parser = REXML::Parsers::XPathParser.new
+      assert_raise(REXML::ParseException) do
+        parser.parse("//a/1\nb")
+      end
+      assert_raise(REXML::ParseException) do
+        parser.parse("child::1\nb")
+      end
+      assert_equal([:child, :qname, "a", "b"], parser.parse("a:b"))
+    end
+
     def test_unary_minus_with_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(

@@ -11,7 +11,7 @@ module REXML
     # back while you still can!
     class XPathParser # :nodoc:
       include XMLTokens
-      LITERAL    = /^'([^']*)'|^"([^"]*)"/u
+      LITERAL    = /\A'([^']*)'|\A"([^"]*)"/u
 
       def namespaces=( namespaces )
         @namespaces = namespaces
@@ -276,7 +276,7 @@ module REXML
       #    | '.' | '..'                                      AbbreviatedStep
       #  |  RelativeLocationPath '/' Step
       #  | RelativeLocationPath '//' Step
-      AXIS = /^(ancestor|ancestor-or-self|attribute|child|descendant|descendant-or-self|following|following-sibling|namespace|parent|preceding|preceding-sibling|self)::/
+      AXIS = /\A(ancestor|ancestor-or-self|attribute|child|descendant|descendant-or-self|following|following-sibling|namespace|parent|preceding|preceding-sibling|self)::/
       def RelativeLocationPath path, parsed
         loop do
           original_path = path
@@ -348,11 +348,11 @@ module REXML
       #  | NODE_TYPE '(' ')'                             NodeType
       #  | PI '(' LITERAL ')'                            PI
       #    | '[' expr ']'                                Predicate
-      PREFIX_WILDCARD = /^\*:(#{NCNAME_STR})/u
-      LOCAL_NAME_WILDCARD = /^(#{NCNAME_STR}):\*/u
+      PREFIX_WILDCARD = /\A\*:(#{NCNAME_STR})/u
+      LOCAL_NAME_WILDCARD = /\A(#{NCNAME_STR}):\*/u
       QNAME     = Namespace::NAMESPLIT
-      NODE_TYPE  = /^(comment|text|node)\(\s*\)/m
-      PI        = /^processing-instruction\(/
+      NODE_TYPE  = /\A(comment|text|node)\(\s*\)/m
+      PI        = /\Aprocessing-instruction\(/
       def NodeTest path, parsed
         original_path = path
         path = path.lstrip
@@ -364,7 +364,7 @@ module REXML
           parsed << :qname
           parsed << prefix
           parsed << name
-        when /^\*/
+        when /\A\*/
           path = $'
           parsed << :any
         when NODE_TYPE
@@ -433,7 +433,7 @@ module REXML
         n = []
         rest = AndExpr( path, n )
         if rest != path
-          while rest =~ /^\s*( or )/
+          while rest =~ /\A\s*( or )/
             n = [ :or, n, [] ]
             rest = AndExpr( $', n[-1] )
           end
@@ -452,7 +452,7 @@ module REXML
         n = []
         rest = EqualityExpr( path, n )
         if rest != path
-          while rest =~ /^\s*( and )/
+          while rest =~ /\A\s*( and )/
             n = [ :and, n, [] ]
             rest = EqualityExpr( $', n[-1] )
           end
@@ -471,7 +471,7 @@ module REXML
         n = []
         rest = RelationalExpr( path, n )
         if rest != path
-          while rest =~ /^\s*(!?=)\s*/
+          while rest =~ /\A\s*(!?=)\s*/
             if $1[0] == ?!
               n = [ :neq, n, [] ]
             else
@@ -494,7 +494,7 @@ module REXML
         n = []
         rest = AdditiveExpr( path, n )
         if rest != path
-          while rest =~ /^\s*([<>]=?)\s*/
+          while rest =~ /\A\s*([<>]=?)\s*/
             if $1[0] == ?<
               sym = "lt"
             else
@@ -519,7 +519,7 @@ module REXML
         n = []
         rest = MultiplicativeExpr( path, n )
         if rest != path
-          while rest =~ /^\s*(\+|-)\s*/
+          while rest =~ /\A\s*(\+|-)\s*/
             if $1[0] == ?+
               n = [ :plus, n, [] ]
             else
@@ -542,7 +542,7 @@ module REXML
         n = []
         rest = UnaryExpr( path, n )
         if rest != path
-          while rest =~ /^\s*(\*| div | mod )\s*/
+          while rest =~ /\A\s*(\*| div | mod )\s*/
             if $1[0] == ?*
               n = [ :mult, n, [] ]
             elsif $1.include?( "div" )
@@ -584,7 +584,7 @@ module REXML
         n = []
         rest = PathExpr( path, n )
         if rest != path
-          while rest =~ /^\s*(\|)\s*/
+          while rest =~ /\A\s*(\|)\s*/
             n = [ :union, n, [] ]
             rest = PathExpr( $', n[-1] )
           end
@@ -641,8 +641,8 @@ module REXML
       #| LITERAL
       #| NUMBER
       #| FunctionCall
-      VARIABLE_REFERENCE  = /^\$(#{NAME_STR})/u
-      NUMBER              = /^(\d*\.?\d+)/
+      VARIABLE_REFERENCE  = /\A\$(#{NAME_STR})/u
+      NUMBER              = /\A(\d*\.?\d+)/
       NT        = /^comment|text|processing-instruction|node$/
       def PrimaryExpr path, parsed
         case path
@@ -652,7 +652,7 @@ module REXML
           parsed << :variable
           parsed << varname
           #arry << @variables[ varname ]
-        when /^(\w[-\w]*)(?:\()/
+        when /\A(\w[-\w]*)(?:\()/
           fname = $1
           tmp = $'
           return path if fname =~ NT
@@ -670,7 +670,7 @@ module REXML
           path = $'
           parsed << :literal
           parsed << varname
-        when /^\(/                                               #/
+        when /\A\(/                                               #/
           path, contents = get_group(path)
           contents = contents[1..-2]
           n = []
