@@ -1527,7 +1527,7 @@ module REXML
     # Lookup namespace for the given prefix in the context of the element
     def _namespace_lookup_internal(prefix, namespaces = _calculate_namespaces) # :nodoc:
       prefix = (prefix == '') ? 'xmlns' : prefix.delete_prefix("xmlns:")
-      ns = namespaces[prefix]
+      ns = Namespace.resolve_prefix(prefix, namespaces)
       ns = +'' if ns.nil? and prefix == 'xmlns'
       ns
     end
