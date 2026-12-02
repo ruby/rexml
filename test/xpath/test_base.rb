@@ -222,6 +222,17 @@ module REXMLTests
       assert_equal([], XPath.match(doc, "/r/v[../v[1] div 3 = 3]"))
     end
 
+    def test_unary_minus_with_spaces
+      doc = Document.new("<r><v>6</v><v>2</v></r>")
+      assert_equal([-6.0], XPath.match(doc, " -6"))
+      assert_equal([-6.0], XPath.match(doc, "- 6"))
+      assert_equal([6], XPath.match(doc, "- - 6"))
+      assert_equal([-6.0], XPath.match(doc, "( -6 )"))
+      assert_equal([2.0], XPath.match(doc, "( - 6 ) div - 3"))
+      assert_equal([], XPath.match(doc, "//v[ -1 ]"))
+      assert_equal([5.0], XPath.match(doc, "//v[1] - - - 1"))
+    end
+
     def test_node_type
       doc = Document.new "<a><?foo bar?><!--comment-->text</a>"
       #res = XPath::first(doc.root, "text()")
