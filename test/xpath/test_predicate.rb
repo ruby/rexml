@@ -87,6 +87,12 @@ module REXMLTests
       return m
     end
 
+    def test_string_predicate_uses_xpath_boolean_value
+      doc = REXML::Document.new("<r><a> </a><a>0</a></r>")
+      matches = REXML::XPath.match(doc, "/r/a/text()[normalize-space(.)]")
+      assert_equal(["0"], matches.map(&:value))
+    end
+
     def test_predicate_float_literal
       doc = REXML::Document.new("<r><a/><b/><c/><d/></r>")
       # [N.0] is equivalent to [position() = N.0] = [position() = N]

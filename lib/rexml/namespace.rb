@@ -13,6 +13,13 @@ module REXML
     NAME_WITHOUT_NAMESPACE = /\A#{NCNAME_STR}\z/
     NAMESPLIT = /^(?:(#{NCNAME_STR}):)?(#{NCNAME_STR})/u
 
+    XML_URI = "http://www.w3.org/XML/1998/namespace"
+
+    def self.resolve_prefix(prefix, namespaces) # :nodoc:
+      # XML Namespaces reserves this binding even without an xmlns declaration.
+      prefix == "xml" ? XML_URI : namespaces[prefix]
+    end
+
     # Sets the name and the expanded name
     def name=( name )
       @expanded_name = name

@@ -183,7 +183,7 @@ module REXML
     #  2. If no mapping was supplied, use the context node to look up the namespace as a fallback.
     def get_xpath_namespace(node, prefix)
       if @namespaces
-        @namespaces[prefix] || ''
+        Namespace.resolve_prefix(prefix, @namespaces) || ''
       elsif node.node_type == :element
         element_namespace_lookup(node, prefix)
       else
@@ -733,10 +733,10 @@ module REXML
           case node.node_type
           when :element
             namespaces = @namespaces || element_namespaces(node)
-            element_namespace(node) == namespaces[prefix]
+            element_namespace(node) == Namespace.resolve_prefix(prefix, namespaces)
           when :attribute
             namespaces = @namespaces || element_namespaces(node.element)
-            attribute_namespace(node) == namespaces[prefix]
+            attribute_namespace(node) == Namespace.resolve_prefix(prefix, namespaces)
           else
             false
           end
@@ -786,14 +786,8 @@ module REXML
             if result == position
               new_nodeset << node
             end
-          elsif result.instance_of? Array
-            if result.size > 0
-              new_nodeset << node
-            end
-          else
-            if result
-              new_nodeset << node
-            end
+          elsif @functions.boolean(result)
+            new_nodeset << node
           end
         end
         new_nodeset

@@ -25,6 +25,18 @@ module REXMLTests
       assert_equal(["child2"], children.collect(&:text))
     end
 
+    def test_predefined_xml_namespace
+      doc = REXML::Document.new('<r lang="other" xml:lang="en"/>')
+      uri = "http://www.w3.org/XML/1998/namespace"
+      attribute = doc.root.attributes.get_attribute("xml:lang")
+
+      assert_equal([attribute], REXML::XPath.match(doc, "//@xml:*", "xml" => uri))
+      assert_equal([attribute], REXML::XPath.match(doc, "//@xml:*"))
+      assert_equal([attribute], REXML::XPath.match(doc, "//@x:lang", "x" => uri))
+      assert_equal([attribute], REXML::XPath.match(doc, "//@xml:lang", {}))
+      assert_equal([uri], REXML::XPath.match(doc, "namespace-uri(//@xml:lang)"))
+    end
+
     def test_no_namespace
       children = REXML::XPath.match(@document,
                                     "/root/child[@nothing:name='two']",
