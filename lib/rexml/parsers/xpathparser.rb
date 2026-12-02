@@ -433,7 +433,7 @@ module REXML
         n = []
         rest = AndExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*( or )/
+          while rest =~ /\A\s+(or)\s+/
             n = [ :or, n, [] ]
             rest = AndExpr( $', n[-1] )
           end
@@ -452,7 +452,7 @@ module REXML
         n = []
         rest = EqualityExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*( and )/
+          while rest =~ /\A\s+(and)\s+/
             n = [ :and, n, [] ]
             rest = EqualityExpr( $', n[-1] )
           end
@@ -542,7 +542,7 @@ module REXML
         n = []
         rest = UnaryExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*(\*| div | mod )\s*/
+          while rest =~ /\A\s*(\*|\s(?:div|mod)\s)\s*/
             if $1[0] == ?*
               n = [ :mult, n, [] ]
             elsif $1.include?( "div" )

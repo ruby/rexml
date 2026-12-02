@@ -237,6 +237,23 @@ module REXMLTests
       assert_equal([:child, :qname, "a", "b"], parser.parse("a:b"))
     end
 
+    def test_word_operators_with_any_whitespace
+      parser = REXML::Parsers::XPathParser.new
+      # XPath 1.0 allows a space, tab, CR or LF around the operator names
+      %w[and or div mod].each do |operator|
+        expected = parser.parse("a #{operator} b")
+        ["\t", "\n", "\r\n", " \t "].each do |space|
+          assert_equal(expected,
+                       parser.parse("a#{space}#{operator}#{space}b"),
+                       "#{operator} separated by #{space.inspect}")
+        end
+      end
+      assert_equal(parser.parse('//a[@b = 1 and @c = 2]'),
+                   parser.parse("//a[@b = 1\nand\t@c = 2]"))
+      assert_equal(parser.parse('3 div 2 mod 1'),
+                   parser.parse("3\ndiv\n2\tmod\t1"))
+    end
+
     def test_unary_minus_with_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(
