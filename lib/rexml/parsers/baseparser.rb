@@ -5,7 +5,6 @@ require_relative '../security'
 require_relative '../source'
 require_relative '../text'
 require_relative '../xmltokens'
-require_relative '../namespace'
 require 'set'
 require "strscan"
 
@@ -163,6 +162,7 @@ module REXML
           DEFAULT_ENTITIES_PATTERNS[term] = /&#{term};/
         end
         DEFAULT_ENTITIES_PATTERNS.freeze
+        XML_PREFIXED_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
         EXTERNAL_ID_PUBLIC_PATTERN = /\s+#{PUBIDLITERAL}\s+#{SYSTEMLITERAL}/um
         EXTERNAL_ID_SYSTEM_PATTERN  = /\s+#{SYSTEMLITERAL}/um
         PUBLIC_ID_PATTERN = /\s+#{PUBIDLITERAL}/um
@@ -201,7 +201,7 @@ module REXML
         @tags = []
         @stack = []
         @entities = []
-        @namespaces = {"xml" => Namespace::XML_URI}
+        @namespaces = {"xml" => Private::XML_PREFIXED_NAMESPACE}
         @namespaces_restore_stack = []
       end
 
@@ -870,7 +870,7 @@ module REXML
             @source.skip_spaces
             if prefix == "xmlns"
               if local_part == "xml"
-                if value != Namespace::XML_URI
+                if value != Private::XML_PREFIXED_NAMESPACE
                   msg = "The 'xml' prefix must not be bound to any other namespace "+
                     "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
                   raise REXML::ParseException.new( msg, @source, self )

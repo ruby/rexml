@@ -14,6 +14,7 @@ module REXML
     NAMESPLIT = /^(?:(#{NCNAME_STR}):)?(#{NCNAME_STR})/u
 
     XML_URI = "http://www.w3.org/XML/1998/namespace"
+    private_constant :XML_URI
 
     def self.resolve_prefix(prefix, namespaces) # :nodoc:
       # XML Namespaces reserves this binding even without an xmlns declaration.
