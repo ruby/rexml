@@ -11,7 +11,7 @@ module REXML
     attr_accessor :prefix
     include XMLTokens
     NAME_WITHOUT_NAMESPACE = /\A#{NCNAME_STR}\z/
-    NAMESPLIT = /^(?:(#{NCNAME_STR}):)?(#{NCNAME_STR})/u
+    NAMESPLIT = /\A(?:(#{NCNAME_STR}):)?(#{NCNAME_STR})/u
 
     # Sets the name and the expanded name
     def name=( name )

@@ -226,6 +226,17 @@ module REXMLTests
                    parser.parse("a = 'b\n| c'"))
     end
 
+    def test_qname_must_start_at_the_beginning_of_the_expression
+      parser = REXML::Parsers::XPathParser.new
+      assert_raise(REXML::ParseException) do
+        parser.parse("//a/1\nb")
+      end
+      assert_raise(REXML::ParseException) do
+        parser.parse("child::1\nb")
+      end
+      assert_equal([:child, :qname, "a", "b"], parser.parse("a:b"))
+    end
+
     def test_unary_minus_with_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(
