@@ -7,6 +7,14 @@ module REXMLTests
       output
     end
 
+    class InstructionTest < self
+      def test_instruction_is_indented_like_comment
+        document = REXML::Document.new("<a><?pi data?><!--c--><b/></a>")
+        assert_equal("<a>\n  <?pi data?>\n  <!--c-->\n  <b/>\n</a>",
+                     format(document))
+      end
+    end
+
     class TextTest < self
       def test_source_document_is_not_modified
         document = REXML::Document.new("<a><b>hello   world</b></a>")
