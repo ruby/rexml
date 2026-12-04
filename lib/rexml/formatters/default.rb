@@ -102,7 +102,7 @@ module REXML
 
       def write_cdata( node, output )
         output << CData::START
-        output << node.to_s
+        output << CData.escape_stop(node.to_s)
         output << CData::STOP
       end
 

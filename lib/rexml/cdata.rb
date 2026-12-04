@@ -7,6 +7,17 @@ module REXML
     STOP = ']]>'
     ILLEGAL = /(\]\]>)/
 
+    # A CDATA section can't contain its own end marker, so a "]]>" in the
+    # content is written by ending the section after "]]" and starting a new
+    # one with ">". A parser reads the two sections back as the same text.
+    #
+    # _Examples_
+    #  CData.escape_stop( "a]]>b" )   # -> "a]]]]><![CDATA[>b"
+    def self.escape_stop( string )
+      return string unless string.include?( STOP )
+      string.gsub( STOP, "]]#{STOP}#{START}>" )
+    end
+
     #   Constructor.  CData is data between <![CDATA[ ... ]]>
     #
     # _Examples_
@@ -61,7 +72,7 @@ module REXML
       Kernel.warn( "#{self.class.name}#write is deprecated", uplevel: 1)
       indent( output, indent )
       output << START
-      output << @string
+      output << CData.escape_stop(@string)
       output << STOP
     end
   end
