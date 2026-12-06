@@ -288,6 +288,15 @@ module REXMLTests
       end
     end
 
+    def test_unbalanced_brackets
+      parser = REXML::Parsers::XPathParser.new
+      ["a[", "a/*[1", "//*[position()", "a/*[p*[x]", "(a", "(a/b", "a[(1]", "count(a"].each do |xpath|
+        assert_raise(REXML::ParseException, xpath) do
+          parser.parse(xpath)
+        end
+      end
+    end
+
     def test_mult_asterisk_without_surrounding_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(parser.parse("1 * 2 * 3"), parser.parse("1*2*3"))
