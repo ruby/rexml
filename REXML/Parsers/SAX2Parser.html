@@ -689,6 +689,7 @@
   <span class="ruby-ivar">@listeners</span> = []
   <span class="ruby-ivar">@procs</span> = []
   <span class="ruby-ivar">@namespace_stack</span> = [{}]
+  <span class="ruby-ivar">@prefix_stack</span> = []
   <span class="ruby-ivar">@has_listeners</span> = <span class="ruby-keyword">false</span>
   <span class="ruby-ivar">@tag_stack</span> = []
   <span class="ruby-ivar">@entities</span> = {}
@@ -752,7 +753,7 @@
 
 
           <div class="method-source-code" id="add_listener-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 37</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 38</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_listener</span>( <span class="ruby-identifier">listener</span> )
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">add_listener</span>( <span class="ruby-identifier">listener</span> )
 <span class="ruby-keyword">end</span></pre>
@@ -801,7 +802,7 @@
 
 
           <div class="method-source-code" id="deafen-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 89</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 90</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">deafen</span>( <span class="ruby-identifier">listener</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">blok</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">listener</span>
     <span class="ruby-ivar">@listeners</span>.<span class="ruby-identifier">delete_if</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">item</span><span class="ruby-operator">|</span> <span class="ruby-identifier">item</span>[-<span class="ruby-value">1</span>] <span class="ruby-operator">==</span> <span class="ruby-identifier">listener</span> }
@@ -855,7 +856,7 @@
 
 
           <div class="method-source-code" id="entity_expansion_count-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 25</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 26</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">entity_expansion_count</span>
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">entity_expansion_count</span>
 <span class="ruby-keyword">end</span></pre>
@@ -904,7 +905,7 @@
 
 
           <div class="method-source-code" id="entity_expansion_limit-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 29</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 30</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">entity_expansion_limit=</span>( <span class="ruby-identifier">limit</span> )
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">entity_expansion_limit</span> = <span class="ruby-identifier">limit</span>
 <span class="ruby-keyword">end</span></pre>
@@ -953,7 +954,7 @@
 
 
           <div class="method-source-code" id="entity_expansion_text_limit-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 33</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 34</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">entity_expansion_text_limit=</span>( <span class="ruby-identifier">limit</span> )
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">entity_expansion_text_limit</span> = <span class="ruby-identifier">limit</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1002,7 +1003,7 @@
 
 
           <div class="method-source-code" id="listen-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 71</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 72</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">listen</span>( <span class="ruby-operator">*</span><span class="ruby-identifier">args</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">blok</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">args</span>[<span class="ruby-value">0</span>].<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Symbol</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">args</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">2</span>
@@ -1099,7 +1100,7 @@
 
 
           <div class="method-source-code" id="parse-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 98</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 99</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">parse</span>
   <span class="ruby-ivar">@procs</span>.<span class="ruby-identifier">each</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">sym</span>,<span class="ruby-identifier">match</span>,<span class="ruby-identifier">block</span><span class="ruby-operator">|</span> <span class="ruby-identifier">block</span>.<span class="ruby-identifier">call</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">sym</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">start_document</span> }
   <span class="ruby-ivar">@listeners</span>.<span class="ruby-identifier">each</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">sym</span>,<span class="ruby-identifier">match</span>,<span class="ruby-identifier">block</span><span class="ruby-operator">|</span>
@@ -1128,6 +1129,7 @@
         <span class="ruby-identifier">nsdecl</span> = <span class="ruby-identifier">event</span>[<span class="ruby-value">2</span>].<span class="ruby-identifier">find_all</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">n</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span> <span class="ruby-identifier">n</span> <span class="ruby-operator">=~</span> <span class="ruby-regexp">/^xmlns(:|$)/</span> }
         <span class="ruby-identifier">nsdecl</span>.<span class="ruby-identifier">collect!</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">n</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span> [ <span class="ruby-identifier">n</span>[<span class="ruby-value">6</span>..-<span class="ruby-value">1</span>], <span class="ruby-identifier">value</span> ] }
         <span class="ruby-ivar">@namespace_stack</span>.<span class="ruby-identifier">push</span>(<span class="ruby-ivar">@namespace_stack</span>[-<span class="ruby-value">1</span>].<span class="ruby-identifier">dup</span>)
+        <span class="ruby-ivar">@prefix_stack</span>.<span class="ruby-identifier">push</span>(<span class="ruby-identifier">nsdecl</span>.<span class="ruby-identifier">collect</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:</span><span class="ruby-value">first</span>))
         <span class="ruby-identifier">nsdecl</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">n</span>,<span class="ruby-identifier">v</span><span class="ruby-operator">|</span>
           <span class="ruby-ivar">@namespace_stack</span>[-<span class="ruby-value">1</span>][<span class="ruby-identifier">n</span>] = <span class="ruby-identifier">v</span>
           <span class="ruby-comment"># notify observers of namespaces</span>
@@ -1162,12 +1164,17 @@
         <span class="ruby-identifier">ob</span>.<span class="ruby-identifier">end_element</span>( <span class="ruby-identifier">uri</span>, <span class="ruby-identifier">local</span>, <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>] )
       } <span class="ruby-keyword">if</span> <span class="ruby-identifier">listeners</span>
 
-      <span class="ruby-identifier">namespace_mapping</span> = <span class="ruby-ivar">@namespace_stack</span>.<span class="ruby-identifier">pop</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">procs</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">listeners</span>
+      <span class="ruby-keyword">if</span> <span class="ruby-identifier">procs</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">listeners</span>
+        <span class="ruby-ivar">@namespace_stack</span>.<span class="ruby-identifier">pop</span>
+        <span class="ruby-comment"># Each frame also holds the mappings of its parents, so only</span>
+        <span class="ruby-comment"># report the prefixes that this element declared.</span>
+        <span class="ruby-identifier">declared_prefixes</span> = <span class="ruby-ivar">@prefix_stack</span>.<span class="ruby-identifier">pop</span>
+      <span class="ruby-keyword">end</span>
       <span class="ruby-comment"># find the observers for namespaces</span>
       <span class="ruby-identifier">procs</span> = <span class="ruby-identifier">get_procs</span>( <span class="ruby-value">:</span><span class="ruby-value">end_prefix_mapping</span>, <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>] )
       <span class="ruby-identifier">listeners</span> = <span class="ruby-identifier">get_listeners</span>( <span class="ruby-value">:</span><span class="ruby-value">end_prefix_mapping</span>, <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>] )
       <span class="ruby-keyword">if</span> <span class="ruby-identifier">procs</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">listeners</span>
-        <span class="ruby-identifier">namespace_mapping</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">ns_prefix</span>, <span class="ruby-identifier">ns_uri</span><span class="ruby-operator">|</span>
+        <span class="ruby-identifier">declared_prefixes</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">ns_prefix</span><span class="ruby-operator">|</span>
           <span class="ruby-comment"># notify observers of namespaces</span>
           <span class="ruby-identifier">procs</span>.<span class="ruby-identifier">each</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">ob</span><span class="ruby-operator">|</span> <span class="ruby-identifier">ob</span>.<span class="ruby-identifier">call</span>( <span class="ruby-identifier">ns_prefix</span> ) } <span class="ruby-keyword">if</span> <span class="ruby-identifier">procs</span>
           <span class="ruby-identifier">listeners</span>.<span class="ruby-identifier">each</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">ob</span><span class="ruby-operator">|</span> <span class="ruby-identifier">ob</span>.<span class="ruby-identifier">end_prefix_mapping</span>(<span class="ruby-identifier">ns_prefix</span>) } <span class="ruby-keyword">if</span> <span class="ruby-identifier">listeners</span>
@@ -1230,7 +1237,7 @@
 
 
           <div class="method-source-code" id="source-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 21</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/sax2parser.rb, line 22</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">source</span>
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">source</span>
 <span class="ruby-keyword">end</span></pre>
