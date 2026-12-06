@@ -13,6 +13,7 @@ module REXML
         @listeners = []
         @procs = []
         @namespace_stack = [{}]
+        @prefix_stack = []
         @has_listeners = false
         @tag_stack = []
         @entities = {}
@@ -123,6 +124,7 @@ module REXML
               nsdecl = event[2].find_all { |n, value| n =~ /^xmlns(:|$)/ }
               nsdecl.collect! { |n, value| [ n[6..-1], value ] }
               @namespace_stack.push(@namespace_stack[-1].dup)
+              @prefix_stack.push(nsdecl.collect(&:first))
               nsdecl.each do |n,v|
                 @namespace_stack[-1][n] = v
                 # notify observers of namespaces
@@ -157,12 +159,17 @@ module REXML
               ob.end_element( uri, local, event[1] )
             } if listeners
 
-            namespace_mapping = @namespace_stack.pop if procs or listeners
+            if procs or listeners
+              @namespace_stack.pop
+              # Each frame also holds the mappings of its parents, so only
+              # report the prefixes that this element declared.
+              declared_prefixes = @prefix_stack.pop
+            end
             # find the observers for namespaces
             procs = get_procs( :end_prefix_mapping, event[1] )
             listeners = get_listeners( :end_prefix_mapping, event[1] )
             if procs or listeners
-              namespace_mapping.each do |ns_prefix, ns_uri|
+              declared_prefixes.each do |ns_prefix|
                 # notify observers of namespaces
                 procs.each { |ob| ob.call( ns_prefix ) } if procs
                 listeners.each { |ob| ob.end_prefix_mapping(ns_prefix) } if listeners
