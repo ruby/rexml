@@ -151,6 +151,40 @@ module REXMLTests
       ], elements)
     end
 
+    def test_prefix_mapping_only_for_declaring_element
+      xml = <<-XML
+<root xmlns:foo="http://example.org/foo">
+  <a xmlns:bar="http://example.org/bar">
+    <foo:b />
+  </a>
+  <c />
+</root>
+      XML
+
+      parser = REXML::Parsers::SAX2Parser.new(xml)
+      events = []
+      parser.listen(:start_prefix_mapping) do |prefix, uri|
+        events << [:start_prefix_mapping, prefix]
+      end
+      parser.listen(:end_element) do |uri, localname, qname|
+        events << [:end_element, qname]
+      end
+      parser.listen(:end_prefix_mapping) do |prefix|
+        events << [:end_prefix_mapping, prefix]
+      end
+      parser.parse
+      assert_equal([
+        [:start_prefix_mapping, "foo"],
+        [:start_prefix_mapping, "bar"],
+        [:end_element, "foo:b"],
+        [:end_element, "a"],
+        [:end_prefix_mapping, "bar"],
+        [:end_element, "c"],
+        [:end_element, "root"],
+        [:end_prefix_mapping, "foo"],
+      ], events)
+    end
+
     class EntityExpansionLimitTest < Test::Unit::TestCase
       class GeneralEntityTest < self
         def test_have_value
