@@ -716,7 +716,9 @@ module REXML
           end
           ind += 1
         end while depth > 0 and ind < string.length
-        return nil unless depth==0
+        unless depth==0
+          raise ParseException.new("Unbalanced #{st}#{en} in XPath: <#{string}>")
+        end
         [string[ind..-1], string[0..ind-1]]
       end
 
@@ -760,7 +762,9 @@ module REXML
           end
           ind += 1
         end while depth > 0 and ind < string.length
-        return nil unless depth==0
+        unless depth==0
+          raise ParseException.new("Unbalanced () in XPath function call: <#{string}>")
+        end
         [string,arguments]
       end
     end
