@@ -867,7 +867,12 @@ module REXML
             prefix = match[2]
             local_part = match[3]
             value = parse_attribute_value_with_equal(name)
-            @source.skip_spaces
+            unless @source.skip_spaces
+              unless @source.match?(">", false) or @source.match?("/>", false)
+                message = "Missing whitespace between attributes: <#{name}>"
+                raise REXML::ParseException.new(message, @source)
+              end
+            end
             if prefix == "xmlns"
               if local_part == "xml"
                 if value != Private::XML_PREFIXED_NAMESPACE
