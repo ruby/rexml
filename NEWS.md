@@ -1,5 +1,28 @@
 # News
 
+## 3.4.6 - 2026-12-08 {#version-3-4-6}
+
+### Fixes
+
+  * Fixed `REXML::Parsers::SAX2Parser` to call `end_prefix_mapping` only for prefixes declared on the closing element
+    * Fixes a 3.4.5 regression where `end_prefix_mapping` was also called for inherited prefixes
+    * GH-404
+    * GH-405
+    * Patch by Gal Be
+    * Reported by Abe Tomoaki
+
+  * Raised `REXML::ParseException` instead of `NoMethodError` for unbalanced brackets and parentheses in XPath expressions
+    * GH-406
+    * Patch by Vlad George Iftode
+
+### Thanks
+
+  * Gal Be
+
+  * Abe Tomoaki
+
+  * Vlad George Iftode
+
 ## 3.4.5 - 2026-12-04 {#version-3-4-5}
 
 ### Incompatible changes
