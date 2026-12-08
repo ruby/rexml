@@ -13,9 +13,12 @@ module REXML
     #
     # _Examples_
     #  CData.escape_stop( "a]]>b" )   # -> "a]]]]><![CDATA[>b"
-    def self.escape_stop( string )
+    ESCAPED_STOP = "]]#{STOP}#{START}>"
+    private_constant :ESCAPED_STOP
+
+    def self.escape_stop( string ) # :nodoc:
       return string unless string.include?( STOP )
-      string.gsub( STOP, "]]#{STOP}#{START}>" )
+      string.gsub( STOP, ESCAPED_STOP )
     end
 
     #   Constructor.  CData is data between <![CDATA[ ... ]]>
