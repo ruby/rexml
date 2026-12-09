@@ -1987,9 +1987,7 @@ module REXML
       if xpath
         XPath::each( @element, xpath ) {|e| yield e if e.kind_of? Element }
       else
-        elements = @element.select {|e| e.kind_of?(Element) }
-        elements.uniq!(&:object_id)
-        elements.each {|e| yield e }
+        @element.select {|e| e.kind_of?(Element) }.each {|e| yield e }
       end
     end
 
