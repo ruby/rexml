@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,NEWS">
   <meta
     name="description"
-    content="NEWS: News ## 3. SAX2Parser` to call `end_prefix_mapping` only for prefixes declared on the closing element * Fixes a 3."
+    content="NEWS: News ## 3. version-3-4-7} ### Fixes * Fixed an O(n^2) performance regression since 3."
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="News ## 3. SAX2Parser` to call `end_prefix_mapping` only for prefixes declared on the closing element * Fixes a 3.">
+    <meta property="og:description" content="News ## 3. version-3-4-7} ### Fixes * Fixed an O(n^2) performance regression since 3.">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="News ## 3. SAX2Parser` to call `end_prefix_mapping` only for prefixes declared on the closing element * Fixes a 3.">
+    <meta name="twitter:description" content="News ## 3. version-3-4-7} ### Fixes * Fixed an O(n^2) performance regression since 3.">
 
 
 
@@ -521,11 +521,37 @@
 <span id="label-News" class="legacy-anchor"></span>
 <h1 id="news"><a href="#news">News</a></h1>
 
-<span id="label-3.4.6+-+2026-12-08+-7B-23version-3-4-6-7D" class="legacy-anchor"></span>
-<h2 id="346---2026-12-08-version-3-4-6"><a href="#346---2026-12-08-version-3-4-6">3.4.6 - 2026-12-08 {#version-3-4-6}</a></h2>
+<span id="label-3.4.7+-+2026-12-09+-7B-23version-3-4-7-7D" class="legacy-anchor"></span>
+<h2 id="347---2026-12-09-version-3-4-7"><a href="#347---2026-12-09-version-3-4-7">3.4.7 - 2026-12-09 {#version-3-4-7}</a></h2>
 
 <span id="label-Fixes" class="legacy-anchor"></span>
 <h3 id="fixes"><a href="#fixes">Fixes</a></h3>
+<ul><li>
+<p>Fixed an O(n^2) performance regression since 3.4.5 in <a href="REXML/XPathParser.html#method-c-sort"><code>REXML::XPathParser.sort</code></a> when sorting nodes under a wide parent, and avoided XPath evaluation in <a href="REXML/Elements.html#method-i-each"><code>REXML::Elements#each</code></a> when <code>xpath</code> is not specified</p>
+<ul><li>
+<p>GH-411</p>
+</li><li>
+<p>GH-412</p>
+</li><li>
+<p>Patch by NAITOH Jun</p>
+</li><li>
+<p>Reported by Nick Roosevelt</p>
+</li></ul>
+</li></ul>
+
+<span id="label-Thanks" class="legacy-anchor"></span>
+<h3 id="thanks"><a href="#thanks">Thanks</a></h3>
+<ul><li>
+<p>NAITOH Jun</p>
+</li><li>
+<p>Nick Roosevelt</p>
+</li></ul>
+
+<span id="label-3.4.6+-+2026-12-08+-7B-23version-3-4-6-7D" class="legacy-anchor"></span>
+<h2 id="346---2026-12-08-version-3-4-6"><a href="#346---2026-12-08-version-3-4-6">3.4.6 - 2026-12-08 {#version-3-4-6}</a></h2>
+
+<span id="label-Fixes-1" class="legacy-anchor"></span>
+<h3 id="fixes-1"><a href="#fixes-1">Fixes</a></h3>
 <ul><li>
 <p>Fixed <a href="REXML/Parsers/SAX2Parser.html"><code>REXML::Parsers::SAX2Parser</code></a> to call <code>end_prefix_mapping</code> only for prefixes declared on the closing element</p>
 <ul><li>
@@ -558,8 +584,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks" class="legacy-anchor"></span>
-<h3 id="thanks"><a href="#thanks">Thanks</a></h3>
+<span id="label-Thanks-1" class="legacy-anchor"></span>
+<h3 id="thanks-1"><a href="#thanks-1">Thanks</a></h3>
 <ul><li>
 <p>Gal Be</p>
 </li><li>
@@ -856,8 +882,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-1" class="legacy-anchor"></span>
-<h3 id="fixes-1"><a href="#fixes-1">Fixes</a></h3>
+<span id="label-Fixes-2" class="legacy-anchor"></span>
+<h3 id="fixes-2"><a href="#fixes-2">Fixes</a></h3>
 <ul><li>
 <p>Fixed an issue when executing <a href="REXML/Parsers/SAX2Parser.html#method-i-parse"><code>REXML::Parsers::SAX2Parser#parse</code></a> without specifying <code>#listen</code></p>
 <ul><li>
@@ -1079,8 +1105,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-1" class="legacy-anchor"></span>
-<h3 id="thanks-1"><a href="#thanks-1">Thanks</a></h3>
+<span id="label-Thanks-2" class="legacy-anchor"></span>
+<h3 id="thanks-2"><a href="#thanks-2">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1145,8 +1171,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-2" class="legacy-anchor"></span>
-<h3 id="thanks-2"><a href="#thanks-2">Thanks</a></h3>
+<span id="label-Thanks-3" class="legacy-anchor"></span>
+<h3 id="thanks-3"><a href="#thanks-3">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1171,8 +1197,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-2" class="legacy-anchor"></span>
-<h3 id="fixes-2"><a href="#fixes-2">Fixes</a></h3>
+<span id="label-Fixes-3" class="legacy-anchor"></span>
+<h3 id="fixes-3"><a href="#fixes-3">Fixes</a></h3>
 <ul><li>
 <p>Fixed an issue with <code>IOSource#read_until</code> when reaching the end of a file</p>
 <ul><li>
@@ -1186,8 +1212,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-3" class="legacy-anchor"></span>
-<h3 id="thanks-3"><a href="#thanks-3">Thanks</a></h3>
+<span id="label-Thanks-4" class="legacy-anchor"></span>
+<h3 id="thanks-4"><a href="#thanks-4">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1288,8 +1314,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-3" class="legacy-anchor"></span>
-<h3 id="fixes-3"><a href="#fixes-3">Fixes</a></h3>
+<span id="label-Fixes-4" class="legacy-anchor"></span>
+<h3 id="fixes-4"><a href="#fixes-4">Fixes</a></h3>
 <ul><li>
 <p>Fix docs typo</p>
 <ul><li>
@@ -1369,8 +1395,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-4" class="legacy-anchor"></span>
-<h3 id="thanks-4"><a href="#thanks-4">Thanks</a></h3>
+<span id="label-Thanks-5" class="legacy-anchor"></span>
+<h3 id="thanks-5"><a href="#thanks-5">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1403,8 +1429,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-4" class="legacy-anchor"></span>
-<h3 id="fixes-4"><a href="#fixes-4">Fixes</a></h3>
+<span id="label-Fixes-5" class="legacy-anchor"></span>
+<h3 id="fixes-5"><a href="#fixes-5">Fixes</a></h3>
 <ul><li>
 <p>Fix serialization of ATTLIST is incorrect</p>
 <ul><li>
@@ -1418,8 +1444,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-5" class="legacy-anchor"></span>
-<h3 id="thanks-5"><a href="#thanks-5">Thanks</a></h3>
+<span id="label-Thanks-6" class="legacy-anchor"></span>
+<h3 id="thanks-6"><a href="#thanks-6">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1467,8 +1493,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-6" class="legacy-anchor"></span>
-<h3 id="thanks-6"><a href="#thanks-6">Thanks</a></h3>
+<span id="label-Thanks-7" class="legacy-anchor"></span>
+<h3 id="thanks-7"><a href="#thanks-7">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1491,8 +1517,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-5" class="legacy-anchor"></span>
-<h3 id="fixes-5"><a href="#fixes-5">Fixes</a></h3>
+<span id="label-Fixes-6" class="legacy-anchor"></span>
+<h3 id="fixes-6"><a href="#fixes-6">Fixes</a></h3>
 <ul><li>
 <p>Fixed a parse bug for text only invalid XML.</p>
 <ul><li>
@@ -1508,8 +1534,8 @@
 <p>Fixed a parse bug that <code>&amp;#0x...;</code> is accepted as a character reference.</p>
 </li></ul>
 
-<span id="label-Thanks-7" class="legacy-anchor"></span>
-<h3 id="thanks-7"><a href="#thanks-7">Thanks</a></h3>
+<span id="label-Thanks-8" class="legacy-anchor"></span>
+<h3 id="thanks-8"><a href="#thanks-8">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li></ul>
@@ -1528,8 +1554,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-6" class="legacy-anchor"></span>
-<h3 id="fixes-6"><a href="#fixes-6">Fixes</a></h3>
+<span id="label-Fixes-7" class="legacy-anchor"></span>
+<h3 id="fixes-7"><a href="#fixes-7">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that unexpected attribute namespace conflict error for the predefined “xml” namespace is reported.</p>
 <ul><li>
@@ -1539,8 +1565,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-8" class="legacy-anchor"></span>
-<h3 id="thanks-8"><a href="#thanks-8">Thanks</a></h3>
+<span id="label-Thanks-9" class="legacy-anchor"></span>
+<h3 id="thanks-9"><a href="#thanks-9">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1580,8 +1606,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-9" class="legacy-anchor"></span>
-<h3 id="thanks-9"><a href="#thanks-9">Thanks</a></h3>
+<span id="label-Thanks-10" class="legacy-anchor"></span>
+<h3 id="thanks-10"><a href="#thanks-10">Thanks</a></h3>
 <ul><li>
 <p>takuya kodama</p>
 </li><li>
@@ -1613,8 +1639,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-7" class="legacy-anchor"></span>
-<h3 id="fixes-7"><a href="#fixes-7">Fixes</a></h3>
+<span id="label-Fixes-8" class="legacy-anchor"></span>
+<h3 id="fixes-8"><a href="#fixes-8">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that default entity expansions are counted for security check. Default entity expansions should not be counted because they don't have a security risk.</p>
 <ul><li>
@@ -1646,8 +1672,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-10" class="legacy-anchor"></span>
-<h3 id="thanks-10"><a href="#thanks-10">Thanks</a></h3>
+<span id="label-Thanks-11" class="legacy-anchor"></span>
+<h3 id="thanks-11"><a href="#thanks-11">Thanks</a></h3>
 <ul><li>
 <p>Viktor Ivarsson</p>
 </li><li>
@@ -1659,8 +1685,8 @@
 <span id="label-3.3.5+-+2024-08-12+-7B-23version-3-3-5-7D" class="legacy-anchor"></span>
 <h2 id="335---2024-08-12-version-3-3-5"><a href="#335---2024-08-12-version-3-3-5">3.3.5 - 2024-08-12 {#version-3-3-5}</a></h2>
 
-<span id="label-Fixes-8" class="legacy-anchor"></span>
-<h3 id="fixes-8"><a href="#fixes-8">Fixes</a></h3>
+<span id="label-Fixes-9" class="legacy-anchor"></span>
+<h3 id="fixes-9"><a href="#fixes-9">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <a href="REXML/Security.html#method-c-entity_expansion_text_limit"><code>REXML::Security.entity_expansion_text_limit</code></a> check has wrong text size calculation in SAX and pull parsers.</p>
 <ul><li>
@@ -1674,8 +1700,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-11" class="legacy-anchor"></span>
-<h3 id="thanks-11"><a href="#thanks-11">Thanks</a></h3>
+<span id="label-Thanks-12" class="legacy-anchor"></span>
+<h3 id="thanks-12"><a href="#thanks-12">Thanks</a></h3>
 <ul><li>
 <p>Viktor Ivarsson</p>
 </li><li>
@@ -1685,8 +1711,8 @@
 <span id="label-3.3.4+-+2024-08-01+-7B-23version-3-3-4-7D" class="legacy-anchor"></span>
 <h2 id="334---2024-08-01-version-3-3-4"><a href="#334---2024-08-01-version-3-3-4">3.3.4 - 2024-08-01 {#version-3-3-4}</a></h2>
 
-<span id="label-Fixes-9" class="legacy-anchor"></span>
-<h3 id="fixes-9"><a href="#fixes-9">Fixes</a></h3>
+<span id="label-Fixes-10" class="legacy-anchor"></span>
+<h3 id="fixes-10"><a href="#fixes-10">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <a href="REXML/Security.html"><code>REXML::Security</code></a> isn’t defined when <a href="REXML/Parsers/StreamParser.html"><code>REXML::Parsers::StreamParser</code></a> is used and <code>rexml/parsers/streamparser</code> is only required.</p>
 <ul><li>
@@ -1696,8 +1722,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-12" class="legacy-anchor"></span>
-<h3 id="thanks-12"><a href="#thanks-12">Thanks</a></h3>
+<span id="label-Thanks-13" class="legacy-anchor"></span>
+<h3 id="thanks-13"><a href="#thanks-13">Thanks</a></h3>
 <ul><li>
 <p>takuya kodama</p>
 </li></ul>
@@ -1746,8 +1772,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-13" class="legacy-anchor"></span>
-<h3 id="thanks-13"><a href="#thanks-13">Thanks</a></h3>
+<span id="label-Thanks-14" class="legacy-anchor"></span>
+<h3 id="thanks-14"><a href="#thanks-14">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1825,8 +1851,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-10" class="legacy-anchor"></span>
-<h3 id="fixes-10"><a href="#fixes-10">Fixes</a></h3>
+<span id="label-Fixes-11" class="legacy-anchor"></span>
+<h3 id="fixes-11"><a href="#fixes-11">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that SAX2 parser doesn’t expand predefined entities for <code>characters</code> callback.</p>
 <ul><li>
@@ -1836,8 +1862,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-14" class="legacy-anchor"></span>
-<h3 id="thanks-14"><a href="#thanks-14">Thanks</a></h3>
+<span id="label-Thanks-15" class="legacy-anchor"></span>
+<h3 id="thanks-15"><a href="#thanks-15">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -1899,8 +1925,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-11" class="legacy-anchor"></span>
-<h3 id="fixes-11"><a href="#fixes-11">Fixes</a></h3>
+<span id="label-Fixes-12" class="legacy-anchor"></span>
+<h3 id="fixes-12"><a href="#fixes-12">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that large XML can't be parsed.</p>
 <ul><li>
@@ -1921,8 +1947,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-15" class="legacy-anchor"></span>
-<h3 id="thanks-15"><a href="#thanks-15">Thanks</a></h3>
+<span id="label-Thanks-16" class="legacy-anchor"></span>
+<h3 id="thanks-16"><a href="#thanks-16">Thanks</a></h3>
 <ul><li>
 <p>Hiroya Fujinami</p>
 </li><li>
@@ -1945,8 +1971,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-16" class="legacy-anchor"></span>
-<h3 id="thanks-16"><a href="#thanks-16">Thanks</a></h3>
+<span id="label-Thanks-17" class="legacy-anchor"></span>
+<h3 id="thanks-17"><a href="#thanks-17">Thanks</a></h3>
 <ul><li>
 <p>Fernando Trigoso</p>
 </li></ul>
@@ -1990,8 +2016,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-17" class="legacy-anchor"></span>
-<h3 id="thanks-17"><a href="#thanks-17">Thanks</a></h3>
+<span id="label-Thanks-18" class="legacy-anchor"></span>
+<h3 id="thanks-18"><a href="#thanks-18">Thanks</a></h3>
 <ul><li>
 <p>Adam</p>
 </li><li>
@@ -2005,8 +2031,8 @@
 <span id="label-3.2.8+-+2024-05-16+-7B-23version-3-2-8-7D" class="legacy-anchor"></span>
 <h2 id="328---2024-05-16-version-3-2-8"><a href="#328---2024-05-16-version-3-2-8">3.2.8 - 2024-05-16 {#version-3-2-8}</a></h2>
 
-<span id="label-Fixes-12" class="legacy-anchor"></span>
-<h3 id="fixes-12"><a href="#fixes-12">Fixes</a></h3>
+<span id="label-Fixes-13" class="legacy-anchor"></span>
+<h3 id="fixes-13"><a href="#fixes-13">Fixes</a></h3>
 <ul><li>
 <p>Suppressed a warning</p>
 </li></ul>
@@ -2054,8 +2080,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Fixes-13" class="legacy-anchor"></span>
-<h3 id="fixes-13"><a href="#fixes-13">Fixes</a></h3>
+<span id="label-Fixes-14" class="legacy-anchor"></span>
+<h3 id="fixes-14"><a href="#fixes-14">Fixes</a></h3>
 <ul><li>
 <p>XPath: Fixed a bug of <code>normalize_space(array)</code>.</p>
 <ul><li>
@@ -2089,8 +2115,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-18" class="legacy-anchor"></span>
-<h3 id="thanks-18"><a href="#thanks-18">Thanks</a></h3>
+<span id="label-Thanks-19" class="legacy-anchor"></span>
+<h3 id="thanks-19"><a href="#thanks-19">Thanks</a></h3>
 <ul><li>
 <p>NAITOH Jun</p>
 </li><li>
@@ -2124,8 +2150,8 @@
 <p><code>REXML::Parsers::XPathParser#abbreviate</code>: Added support for more patterns. <a href="https://github.com/ruby/rexml/issues/97">GH-97</a> [Reported by pulver]</p>
 </li></ul>
 
-<span id="label-Fixes-14" class="legacy-anchor"></span>
-<h3 id="fixes-14"><a href="#fixes-14">Fixes</a></h3>
+<span id="label-Fixes-15" class="legacy-anchor"></span>
+<h3 id="fixes-15"><a href="#fixes-15">Fixes</a></h3>
 <ul><li>
 <p>Fixed a typo in <a href="NEWS_md.html">NEWS</a>. <a href="https://github.com/ruby/rexml/issues/72">GH-72</a> [Patch by Spencer Goodman]</p>
 </li><li>
@@ -2138,8 +2164,8 @@
 <p>Fixed links in tutorial. <a href="https://github.com/ruby/rexml/issues/99">GH-99</a> [Patch by gemmaro]</p>
 </li></ul>
 
-<span id="label-Thanks-19" class="legacy-anchor"></span>
-<h3 id="thanks-19"><a href="#thanks-19">Thanks</a></h3>
+<span id="label-Thanks-20" class="legacy-anchor"></span>
+<h3 id="thanks-20"><a href="#thanks-20">Thanks</a></h3>
 <ul><li>
 <p>Ivo Anjo</p>
 </li><li>
@@ -2177,16 +2203,16 @@
 <p>Added <a href="REXML/Elements.html#method-i-parent"><code>REXML::Elements#parent</code></a>. [GitHub#52][Patch by Burdette Lamar]</p>
 </li></ul>
 
-<span id="label-Fixes-15" class="legacy-anchor"></span>
-<h3 id="fixes-15"><a href="#fixes-15">Fixes</a></h3>
+<span id="label-Fixes-16" class="legacy-anchor"></span>
+<h3 id="fixes-16"><a href="#fixes-16">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <a href="REXML/DocType.html#method-i-clone"><code>REXML::DocType#clone</code></a> doesn't copy external ID information.</p>
 </li><li>
 <p>Fixed round-trip vulnerability bugs. See also: <a href="https://www.ruby-lang.org/en/news/2021/04/05/xml-round-trip-vulnerability-in-rexml-cve-2021-28965">www.ruby-lang.org/en/news/2021/04/05/xml-round-trip-vulnerability-in-rexml-cve-2021-28965</a>/ [HackerOne#1104077][CVE-2021-28965][Reported by Juho Nurminen]</p>
 </li></ul>
 
-<span id="label-Thanks-20" class="legacy-anchor"></span>
-<h3 id="thanks-20"><a href="#thanks-20">Thanks</a></h3>
+<span id="label-Thanks-21" class="legacy-anchor"></span>
+<h3 id="thanks-21"><a href="#thanks-21">Thanks</a></h3>
 <ul><li>
 <p>Koichi ITO</p>
 </li><li>
@@ -2206,14 +2232,14 @@
 <p>Don’t use <code>taint</code> with Ruby 2.7 or later. [GitHub#21][Patch by Jeremy Evans]</p>
 </li></ul>
 
-<span id="label-Fixes-16" class="legacy-anchor"></span>
-<h3 id="fixes-16"><a href="#fixes-16">Fixes</a></h3>
+<span id="label-Fixes-17" class="legacy-anchor"></span>
+<h3 id="fixes-17"><a href="#fixes-17">Fixes</a></h3>
 <ul><li>
 <p>Fixed a <code>elsif</code> typo. [GitHub#22][Patch by Nobuyoshi Nakada]</p>
 </li></ul>
 
-<span id="label-Thanks-21" class="legacy-anchor"></span>
-<h3 id="thanks-21"><a href="#thanks-21">Thanks</a></h3>
+<span id="label-Thanks-22" class="legacy-anchor"></span>
+<h3 id="thanks-22"><a href="#thanks-22">Thanks</a></h3>
 <ul><li>
 <p>Jeremy Evans</p>
 </li><li>
@@ -2223,14 +2249,14 @@
 <span id="label-3.2.3+-+2019-10-12+-7B-23version-3-2-3-7D" class="legacy-anchor"></span>
 <h2 id="323---2019-10-12-version-3-2-3"><a href="#323---2019-10-12-version-3-2-3">3.2.3 - 2019-10-12 {#version-3-2-3}</a></h2>
 
-<span id="label-Fixes-17" class="legacy-anchor"></span>
-<h3 id="fixes-17"><a href="#fixes-17">Fixes</a></h3>
+<span id="label-Fixes-18" class="legacy-anchor"></span>
+<h3 id="fixes-18"><a href="#fixes-18">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <code>REXML::XMLDecl#close</code> doesn’t copy <code>@writethis</code>. [GitHub#20][Patch by hirura]</p>
 </li></ul>
 
-<span id="label-Thanks-22" class="legacy-anchor"></span>
-<h3 id="thanks-22"><a href="#thanks-22">Thanks</a></h3>
+<span id="label-Thanks-23" class="legacy-anchor"></span>
+<h3 id="thanks-23"><a href="#thanks-23">Thanks</a></h3>
 <ul><li>
 <p>hirura</p>
 </li></ul>
@@ -2238,8 +2264,8 @@
 <span id="label-3.2.2+-+2019-06-03+-7B-23version-3-2-2-7D" class="legacy-anchor"></span>
 <h2 id="322---2019-06-03-version-3-2-2"><a href="#322---2019-06-03-version-3-2-2">3.2.2 - 2019-06-03 {#version-3-2-2}</a></h2>
 
-<span id="label-Fixes-18" class="legacy-anchor"></span>
-<h3 id="fixes-18"><a href="#fixes-18">Fixes</a></h3>
+<span id="label-Fixes-19" class="legacy-anchor"></span>
+<h3 id="fixes-19"><a href="#fixes-19">Fixes</a></h3>
 <ul><li>
 <p>xpath: Fixed a bug for equality and relational expressions. [GitHub#17][Reported by Mirko Budszuhn]</p>
 </li><li>
@@ -2250,8 +2276,8 @@
 <p>xpath: Fixed <code>number()</code> implementation with node set. [GitHub#18][Reported by Mirko Budszuhn]</p>
 </li></ul>
 
-<span id="label-Thanks-23" class="legacy-anchor"></span>
-<h3 id="thanks-23"><a href="#thanks-23">Thanks</a></h3>
+<span id="label-Thanks-24" class="legacy-anchor"></span>
+<h3 id="thanks-24"><a href="#thanks-24">Thanks</a></h3>
 <ul><li>
 <p>Mirko Budszuhn</p>
 </li></ul>
@@ -2269,14 +2295,14 @@
 <p>Improved documentation markup. [GitHub#14][Patch by Alyssa Ross]</p>
 </li></ul>
 
-<span id="label-Fixes-19" class="legacy-anchor"></span>
-<h3 id="fixes-19"><a href="#fixes-19">Fixes</a></h3>
+<span id="label-Fixes-20" class="legacy-anchor"></span>
+<h3 id="fixes-20"><a href="#fixes-20">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <code>nil</code> variable value raises an unexpected exception. [GitHub#13][Patch by Alyssa Ross]</p>
 </li></ul>
 
-<span id="label-Thanks-24" class="legacy-anchor"></span>
-<h3 id="thanks-24"><a href="#thanks-24">Thanks</a></h3>
+<span id="label-Thanks-25" class="legacy-anchor"></span>
+<h3 id="thanks-25"><a href="#thanks-25">Thanks</a></h3>
 <ul><li>
 <p>FUJI Goro</p>
 </li><li>
@@ -2288,8 +2314,8 @@
 <span id="label-3.2.0+-+2019-01-01+-7B-23version-3-2-0-7D" class="legacy-anchor"></span>
 <h2 id="320---2019-01-01-version-3-2-0"><a href="#320---2019-01-01-version-3-2-0">3.2.0 - 2019-01-01 {#version-3-2-0}</a></h2>
 
-<span id="label-Fixes-20" class="legacy-anchor"></span>
-<h3 id="fixes-20"><a href="#fixes-20">Fixes</a></h3>
+<span id="label-Fixes-21" class="legacy-anchor"></span>
+<h3 id="fixes-21"><a href="#fixes-21">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that no namespace attribute isn't matched with prefix.</p>
 
@@ -2305,8 +2331,8 @@
 </li></ul>
 </li></ul>
 
-<span id="label-Thanks-25" class="legacy-anchor"></span>
-<h3 id="thanks-25"><a href="#thanks-25">Thanks</a></h3>
+<span id="label-Thanks-26" class="legacy-anchor"></span>
+<h3 id="thanks-26"><a href="#thanks-26">Thanks</a></h3>
 <ul><li>
 <p>Yasuhiro KIMURA</p>
 </li></ul>
@@ -2342,14 +2368,14 @@
 <p>Stopped to use <code>Exception</code>. [GitHub#9][Patch by Jean Boussier]</p>
 </li></ul>
 
-<span id="label-Fixes-21" class="legacy-anchor"></span>
-<h3 id="fixes-21"><a href="#fixes-21">Fixes</a></h3>
+<span id="label-Fixes-22" class="legacy-anchor"></span>
+<h3 id="fixes-22"><a href="#fixes-22">Fixes</a></h3>
 <ul><li>
 <p>Fixed a bug that <a href="REXML/Text.html#method-i-clone"><code>REXML::Text#clone</code></a> escapes value twice. [ruby-dev:50626][Bug #15058][Reported by Ryosuke Nanba]</p>
 </li></ul>
 
-<span id="label-Thanks-26" class="legacy-anchor"></span>
-<h3 id="thanks-26"><a href="#thanks-26">Thanks</a></h3>
+<span id="label-Thanks-27" class="legacy-anchor"></span>
+<h3 id="thanks-27"><a href="#thanks-27">Thanks</a></h3>
 <ul><li>
 <p>Takashi Oguma</p>
 </li><li>
