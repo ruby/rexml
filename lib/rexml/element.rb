@@ -1984,7 +1984,11 @@ module REXML
     #   <book category='web' cover='paperback'> ... </>
     #
     def each( xpath=nil )
-      return @element.select {|e| e.kind_of?(Element) }.each {|e| yield e } unless xpath
+      unless xpath
+        elements = @element.select {|e| e.kind_of?(Element) }
+        elements.uniq!(&:object_id) if elements.size > 1
+        return elements.each {|e| yield e }
+      end
       XPath::each( @element, xpath ) {|e| yield e if e.kind_of? Element }
     end
 

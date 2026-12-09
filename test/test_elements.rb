@@ -93,6 +93,18 @@ module REXMLTests
       assert_equal(["Ruby", "XML"], names)
     end
 
+    def test_each_deduplicates_identical_child
+      root = Element.new("root")
+      a = Element.new("a")
+      root.add(a)
+      root.add(a)
+
+      yielded = []
+      returned = root.elements.each {|e| yielded << e }
+      assert_equal([a], yielded)
+      assert_equal([a], returned)
+    end
+
     def test_to_a
       doc = Document.new '<a>sean<b/>elliott<c/></a>'
       assert_equal 2, doc.root.elements.to_a.size
