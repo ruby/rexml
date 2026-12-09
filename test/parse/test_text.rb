@@ -4,6 +4,20 @@ require 'rexml/parsers/baseparser'
 module REXMLTests
   class TestParseText < Test::Unit::TestCase
     class TestInvalid < self
+      def test_cdata_end_in_text
+        parser = REXML::Parsers::BaseParser.new("<a>x]]>y</a>")
+        parser.pull
+        exception = assert_raise(REXML::ParseException) do
+          parser.pull
+        end
+        assert_match(/Unescaped '\]\]>' in text content/, exception.to_s)
+      end
+
+      def test_cdata_end_split_by_entity_is_valid
+        doc = REXML::Document.new("<a>x]]&gt;y</a>")
+        assert_equal("x]]>y", doc.root.text)
+      end
+
       def test_text_only
         exception = assert_raise(REXML::ParseException) do
           REXML::Parsers::BaseParser.new('a').pull

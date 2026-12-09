@@ -527,6 +527,9 @@ module REXML
               end
               return pull_event if @have_root
             end
+            if text.include?("]]>")
+              raise ParseException.new("Malformed XML: Unescaped ']]>' in text content", @source)
+            end
             return [ :text, text ]
           end
         rescue REXML::UndefinedNamespaceException
