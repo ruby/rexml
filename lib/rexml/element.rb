@@ -1987,7 +1987,7 @@ module REXML
       if xpath
         XPath::each( @element, xpath ) {|e| yield e if e.kind_of? Element }
       else
-        @element.select {|e| e.kind_of?(Element) }.each {|e| yield e }
+        @element.each {|e| yield e if e.kind_of?(Element) }
       end
     end
 
