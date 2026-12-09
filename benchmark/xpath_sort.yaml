@@ -56,3 +56,5 @@ benchmark:
     REXML::XPath.match(doc_wide, "//leaf")
   "//item[string(a) = 'v3'] (sort per candidate)": |
     REXML::XPath.match(doc_items, "//item[string(a) = 'v3']")
+  "XPath.match(item, '*') on children of a wide parent": |
+    doc_items.root.each_element {|item| REXML::XPath.match(item, "*") }

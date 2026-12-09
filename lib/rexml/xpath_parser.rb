@@ -834,31 +834,57 @@ module REXML
     def self.sort(array_of_nodes, node_indexes = nil)
       return array_of_nodes if array_of_nodes.size <= 1
       node_indexes ||= {}.compare_by_identity
+      stop = common_ancestor(array_of_nodes)
       array_of_nodes.sort_by do |node|
         if node.node_type == :attribute
           # An attribute has no place of its own in the child tree, so its key
           # extends that of the element carrying it.
-          ancestor_indexes(node.element, node_indexes) <<
+          ancestor_indexes(node.element, node_indexes, stop) <<
             ATTRIBUTE_POSITION << attribute_position(node, node_indexes)
         else
-          ancestor_indexes(node, node_indexes)
+          ancestor_indexes(node, node_indexes, stop)
         end
       end
     end
 
-    # The index the node holds under each of its ancestors, outermost first.
-    def self.ancestor_indexes(node, node_indexes)
+    # The index the node holds under each of its ancestors below +stop+,
+    # outermost first.  Ancestors at or above +stop+ are shared by every node
+    # being sorted, so their indexes are equal and need not be looked up.
+    def self.ancestor_indexes(node, node_indexes, stop = nil)
       indexes = []
-      # Walk all the way up to the document.  Stopping at the root element
-      # would leave every node outside it, and the root itself, with the same
-      # empty key, and ties are then broken arbitrarily.
       while (parent = node.parent)
+        break if node.equal?(stop)
         indexes << child_index_of(node, parent, node_indexes)
         node = parent
       end
       indexes.reverse!
     end
     private_class_method :ancestor_indexes
+
+    # Lowest ancestor-or-self shared by every node in +nodes+, or nil if they
+    # do not share a tree.  Uses only #parent links so wide ancestors above the
+    # result are never walked.
+    def self.common_ancestor(nodes)
+      chain = []
+      ancestors = {}.compare_by_identity
+      node = nodes[0]
+      node = node.element if node.node_type == :attribute
+      while node
+        ancestors[node] = chain.size
+        chain << node
+        node = node.parent
+      end
+      lca_index = 0
+      nodes.each do |n|
+        n = n.element if n.node_type == :attribute
+        until (idx = ancestors[n])
+          return nil unless (n = n.parent)
+        end
+        lca_index = idx if idx > lca_index
+      end
+      chain[lca_index]
+    end
+    private_class_method :common_ancestor
 
     # Where the attribute sits among the attributes of its element.  XPath 1.0
     # leaves the relative order of those implementation dependent, but document
