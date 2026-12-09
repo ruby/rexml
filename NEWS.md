@@ -1,5 +1,21 @@
 # News
 
+## 3.4.7 - 2026-12-09 {#version-3-4-7}
+
+### Fixes
+
+  * Fixed an O(n^2) performance regression since 3.4.5 in `REXML::XPathParser.sort` when sorting nodes under a wide parent, and avoided XPath evaluation in `REXML::Elements#each` when `xpath` is not specified
+    * GH-411
+    * GH-412
+    * Patch by NAITOH Jun
+    * Reported by Nick Roosevelt
+
+### Thanks
+
+  * NAITOH Jun
+
+  * Nick Roosevelt
+
 ## 3.4.6 - 2026-12-08 {#version-3-4-6}
 
 ### Fixes
