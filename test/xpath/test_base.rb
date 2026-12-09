@@ -1694,6 +1694,36 @@ EOF
       end
     end
 
+    def test_linear_performance_sort_below_wide_parent
+      # Sorting nodes that share a common ancestor below a wide parent (such as
+      # evaluating a relative XPath on each child of a large document) must not
+      # walk up to or index that wide parent.
+      omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
+      seq = [250, 1250, 2500, 5000, 10000]
+      build = ->(n) {
+        items = n.times.collect {|i| "<url><loc>#{i}</loc><lastmod>1</lastmod></url>" }.join
+        Document.new("<urlset>#{items}</urlset>")
+      }
+      assert_linear_performance(seq, rehearsal: 10, pre: build) do |doc|
+        doc.root.each_element {|url| XPath.match(url, "*") }
+      end
+    end
+
+    def test_document_order_common_ancestor_boundaries
+      doc = Document.new("<root><a x='1' y='2'><b/></a></root>")
+      a = doc.root.elements["a"]
+      b = a.elements["b"]
+      attr_x = a.attribute("x")
+      attr_y = a.attribute("y")
+
+      assert_equal([a, b], XPath.match(a, "* | self::*"))
+      assert_equal([a, attr_x, attr_y, b], XPath.match(a, "* | @* | self::*"))
+
+      other_doc = Document.new("<other><c/></other>")
+      c = other_doc.root.elements["c"]
+      assert_equal(2, XPath.match(a, "$ext | *", nil, { "ext" => c }).size)
+    end
+
     def test_document_order_attribute_axis_across_elements
       # Attributes of different elements are ordered by their owning elements.
       doc = Document.new("<root><a id='1'/><a id='2'/><a id='3'/></root>")
