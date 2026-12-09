@@ -852,7 +852,8 @@ module REXML
     # being sorted, so their indexes are equal and need not be looked up.
     def self.ancestor_indexes(node, node_indexes, stop = nil)
       indexes = []
-      until node.equal?(stop) || (parent = node.parent).nil?
+      while (parent = node.parent)
+        break if node.equal?(stop)
         indexes << child_index_of(node, parent, node_indexes)
         node = parent
       end
