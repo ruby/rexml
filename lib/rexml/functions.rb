@@ -74,27 +74,42 @@ module REXML
       []
     end
 
+    # The expanded-name of a processing instruction has the target as
+    # the local part and a null namespace URI.
     def local_name(node_set=nil)
-      target_named_node(node_set)&.local_name || ""
+      node = target_node(node_set)
+      if node&.node_type == :processing_instruction
+        node.target
+      else
+        named_node(node)&.local_name || ""
+      end
     end
 
     def namespace_uri( node_set=nil )
-      target_named_node(node_set)&.namespace || ""
+      named_node(target_node(node_set))&.namespace || ""
     end
 
     def name( node_set=nil )
-      target_named_node(node_set)&.expanded_name || ""
+      node = target_node(node_set)
+      if node&.node_type == :processing_instruction
+        node.target
+      else
+        named_node(node)&.expanded_name || ""
+      end
     end
 
     # Helper method.
-    def target_named_node(node_set = nil)
-      node =
-        case node_set
-        when nil
-          @context[:node]
-        when Array
-          XPathParser.sort(node_set, @node_indexes).first
-        end
+    def target_node(node_set = nil)
+      case node_set
+      when nil
+        @context[:node]
+      when Array
+        XPathParser.sort(node_set, @node_indexes).first
+      end
+    end
+
+    # Helper method.
+    def named_node(node)
       node if node.respond_to?(:namespace)
     end
 
