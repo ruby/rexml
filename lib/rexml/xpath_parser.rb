@@ -81,7 +81,7 @@ module REXML
     end
 
     def parse path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       if node.is_a?(Array)
         Kernel.warn("REXML::XPath.each, REXML::XPath.first, REXML::XPath.match dropped support for nodeset...", uplevel: 1)
         return [] if node.empty?
@@ -92,13 +92,13 @@ module REXML
     end
 
     def get_first path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       @document = node.document
       first( path_stack, node )
     end
 
     def predicate path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       match( path_stack, node )
     end
 
@@ -174,6 +174,43 @@ module REXML
     private
     def strict?
       @strict
+    end
+
+    def parse_path(path)
+      path_stack = @parser.parse(path)
+      validate_function_names(path_stack, path)
+      path_stack
+    end
+
+    # Rejects an unknown function before evaluation, so that the error does
+    # not depend on whether the document reaches the call.  Iterative, as
+    # long "|", "or" and "and" chains are nested one level per operand.
+    def validate_function_names(path_stack, path)
+      stacks = [path_stack]
+      while (stack = stacks.pop)
+        stack.each_with_index do |item, i|
+          case item
+          when Array
+            stacks << item
+          when :function
+            validate_function_name(stack[i + 1], path)
+          end
+        end
+      end
+    end
+
+    def validate_function_name(name, path=nil)
+      return if FunctionsClass::AVAILABLE_FUNCTIONS.include?(function_name(name))
+
+      message = "Unknown XPath function: <#{name}>"
+      message << ": <#{path}>" if path
+      raise ParseException.new(message)
+    end
+
+    def function_name(name)
+      # Accept "local_name" for "local-name" for compatibility.
+      name = name.to_s
+      strict? ? name : name.tr('_', '-')
     end
 
     # Returns a String namespace for a prefix used in xpath
@@ -331,6 +368,8 @@ module REXML
         when :not
         when :function
           func_name = path_stack.shift
+          # A stack given straight to #match has not been through #parse_path.
+          validate_function_name(func_name)
           arguments = path_stack.shift
 
           if nodeset.size != 1
@@ -353,10 +392,7 @@ module REXML
           end
           @functions.context = target_context
 
-          # TODO: Maybe, this is not XPath spec behavior.
-          # This behavior must be reconsidered.
-          func_name = func_name.tr('_', '-') unless strict?
-          result = @functions.call(func_name, args: args, fallback: [])
+          result = @functions.call(function_name(func_name), args: args)
 
           return result if path_stack.empty?
 

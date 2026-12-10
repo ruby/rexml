@@ -367,14 +367,63 @@ Coffee beans
 
     def test_unregistered_method
       doc = Document.new("<root/>")
-      assert_nil(XPath::first(doc.root, "to_s()"))
+      assert_raise(ParseException) { XPath::first(doc.root, "to_s()") }
+    end
+
+    def test_misspelled_function
+      doc = Document.new("<root><foo/></root>")
+      [
+        ["//foo[positoin()=1]", "positoin"],
+        ["//nope[positoin()=1]", "positoin"],
+        ["//foo[true() or positoin()=1]", "positoin"],
+        ["concat(nope(1), 'x')", "nope"],
+        ["count(//foo[nope(1, 'x')])", "nope"],
+        ["//foo[mytext()]", "mytext"],
+        ["//foo[subnode()]", "subnode"],
+      ].each do |path, name|
+        error = assert_raise(ParseException, path) do
+          XPath::match(doc, path)
+        end
+        assert_equal("Unknown XPath function: <#{name}>: <#{path}>",
+                     error.message)
+      end
+    end
+
+    def test_number_followed_by_call_syntax
+      doc = Document.new("<root><foo/></root>")
+      [
+        "//foo[1e5()]",
+        "concat(1(), 'x')",
+        "concat(1.5(), 'x')",
+        "(42())",
+      ].each do |path|
+        assert_raise(ParseException, path) do
+          XPath::match(doc, path)
+        end
+      end
+    end
+
+    def test_unknown_function_in_parsed_path
+      doc = Document.new("<root/>")
+      path_stack = Parsers::XPathParser.new.parse("nope()")
+      error = assert_raise(ParseException) do
+        XPathParser.new.match(path_stack, doc)
+      end
+      assert_equal("Unknown XPath function: <nope>", error.message)
+    end
+
+    def test_symbol_function_name_in_parsed_path
+      doc = Document.new("<root/>")
+      assert_equal([true], XPathParser.new(strict: true).match([:function, :true, []], doc))
     end
 
     def test_underscored_function_name_in_strict_mode
       doc = Document.new("<root/>")
       assert_equal(["root"], XPath::match(doc, "local_name(*)"))
       assert_equal(["root"], XPath::match(doc, "local-name(*)", nil, {}, strict: true))
-      assert_equal([], XPath::match(doc, "local_name(*)", nil, {}, strict: true))
+      assert_raise(ParseException) do
+        XPath::match(doc, "local_name(*)", nil, {}, strict: true)
+      end
     end
 
     def test_nonexistent_function
@@ -385,11 +434,9 @@ Coffee beans
       assert_equal(3, Functions.call(:'string-length', args: ['abc']))
 
       doc = Document.new("<root><nonexistent/></root>")
-      # TODO: Maybe, this is not XPath spec behavior.
-      # This behavior must be reconsidered.
-      assert_nil(XPath::first(doc.root, "nonexistent()"))
-      assert_empty(XPath::match(doc.root, "nonexistent()"))
-      assert_empty(XPath::match(doc, "42()/*"))
+      assert_raise(ParseException) { XPath::first(doc.root, "nonexistent()") }
+      assert_raise(ParseException) { XPath::match(doc.root, "nonexistent()") }
+      assert_raise(ParseException) { XPath::match(doc, "42()/*") }
       assert_equal(3, Functions.send('string_length', 'abc'))
       assert_equal(3, Functions.send(:string_length, 'abc'))
       assert_empty(Functions.send(:nonexistent))
