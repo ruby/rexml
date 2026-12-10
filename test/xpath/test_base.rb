@@ -233,6 +233,13 @@ module REXMLTests
       assert_equal([5.0], XPath.match(doc, "//v[1] - - - 1"))
     end
 
+    def test_number_minus_function_without_spaces
+      doc = Document.new("<r><v>6</v><v>2</v></r>")
+      assert_equal([2.0], XPath.match(doc, "5-floor(3)"))
+      assert_equal([3.0], XPath.match(doc, "2*3-count(//v)-1"))
+      assert_equal(["6"], XPath.match(doc, "//v[3-count(//v)]").map(&:text))
+    end
+
     def test_node_type
       doc = Document.new "<a><?foo bar?><!--comment-->text</a>"
       #res = XPath::first(doc.root, "text()")
