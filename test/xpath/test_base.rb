@@ -1801,16 +1801,39 @@ EOF
       assert_equal([a1, a2], XPath.match(doc, '$x', nil, { 'x' => [a2, a1] }))
     end
 
-    def test_variables_invalid_predicates
+    def test_functions_requiring_a_node_set
       doc = Document.new("<root/>")
-      # Predicates after variable may be invalid depending on variable type.
-      # It can raise an exception such as TypeError, or treat the predicate result as an empty node set,
-      # but it should not return the variable value itself.
-      valid_result = [:exception, []]
-      actual = (XPath.match(doc, '$x[1<2]', nil, { 'x' => 42 }) rescue :exception)
-      assert_includes(valid_result, actual)
-      actual = (XPath.match(doc, '($x)[1<2]', nil, { 'x' => 42 }) rescue :exception)
-      assert_includes(valid_result, actual)
+      [
+        "count(1 < 2)",
+        "sum('string')",
+        "local-name(1)",
+        "name(false())",
+        "namespace-uri('')",
+      ].each do |xpath|
+        assert_raise(TypeError, xpath) { XPath.match(doc, xpath) }
+      end
+
+      assert_equal([0], XPath.match(doc, "sum(/missing)"))
+      assert_equal([""], XPath.match(doc, "name(/missing)"))
+    end
+
+    def test_scalar_before_predicate_or_path
+      doc = Document.new("<a><b>2</b></a>")
+      variables = { "x" => 42 }
+      expressions = ["string(a/b)", "$x", "($x)", "'string'", "42", "-number(a/b)", "(1)"]
+      expressions.each do |expression|
+        ["[1]", "/path", "//path"].each do |suffix|
+          xpath = expression + suffix
+          assert_raise(TypeError, xpath) { XPath.match(doc, xpath, nil, variables) }
+        end
+      end
+    end
+
+    def test_union_requires_node_sets
+      doc = Document.new("<a/>")
+      ["1 | 2", "false() | /a", "/a | 'text'"].each do |xpath|
+        assert_raise(TypeError, xpath) { XPath.match(doc, xpath) }
+      end
     end
 
     private
