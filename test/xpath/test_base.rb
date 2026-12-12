@@ -240,6 +240,11 @@ module REXMLTests
       assert_equal(["6"], XPath.match(doc, "//v[3-count(//v)]").map(&:text))
     end
 
+    def test_function_call_with_space_before_parenthesis
+      doc = Document.new("<r><v>6</v><v>2</v></r>")
+      assert_equal(["6"], XPath.match(doc, "//v[position ()=1]").map(&:text))
+    end
+
     def test_node_type
       doc = Document.new "<a><?foo bar?><!--comment-->text</a>"
       #res = XPath::first(doc.root, "text()")

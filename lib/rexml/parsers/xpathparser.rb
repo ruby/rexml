@@ -653,7 +653,7 @@ module REXML
           parsed << varname
           #arry << @variables[ varname ]
         # A name may contain "-", but "5-floor(3)" is a subtraction.
-        when /\A([^\W\d][-\w]*|\d[.\w]*)\(/
+        when /\A(#{NAME_STR}|\d[.\w]*)\s*\(/uo
           fname = $1
           tmp = $'
           return path if fname =~ NT

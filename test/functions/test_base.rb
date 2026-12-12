@@ -380,6 +380,9 @@ Coffee beans
         ["count(//foo[nope(1, 'x')])", "nope"],
         ["//foo[mytext()]", "mytext"],
         ["//foo[subnode()]", "subnode"],
+        ["//foo[re:test(., '6')]", "re:test"],
+        ["//*[re:test()]", "re:test"],
+        ["//foo[positoin ()=1]", "positoin"],
       ].each do |path, name|
         error = assert_raise(ParseException, path) do
           XPath::match(doc, path)
