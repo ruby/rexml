@@ -467,7 +467,7 @@ module REXML
         true
       when :function
         # functions that return number is position dependent. eg. `[position() = string-length(@attr)]`
-        %w[number ceiling round floor string-length sum count].include?(predicate_expr[1])
+        %w[number ceiling round floor string-length sum count].include?(predicate_expr[1].to_s)
       when :group
         position_dependent?(predicate_expr[1])
       when :descendant, :descendant_or_self, :ancestor, :ancestor_or_self,
@@ -484,7 +484,7 @@ module REXML
     # Recursively checks if the expression contains position-dependent functions such as position() or last()
     def calls_position_dependent_function?(expr)
       return false unless Array === expr
-      return true if expr[0] == :function && (expr[1] == 'position' || expr[1] == 'last')
+      return true if function_call?(expr, 'position') || function_call?(expr, 'last')
       expr.any? {|part| calls_position_dependent_function?(part) }
     end
 
@@ -499,9 +499,9 @@ module REXML
 
       op, left, right = predicate_expr
       return unless op == :eq || op == :lt || op == :lteq || op == :gt || op == :gteq
-      return unless [left, right].include?([:function, 'position', []])
+      return unless function_call?(left, 'position', []) || function_call?(right, 'position', [])
 
-      if right == [:function, 'position', []]
+      if function_call?(right, 'position', [])
         op = { eq: :eq, lt: :gt, lteq: :gteq, gt: :lt, gteq: :lteq }[op]
         left, right = right, left
       end
@@ -541,11 +541,19 @@ module REXML
     # If the expression is `last()-INTEGER` or `last()` (equivalent to `last()-0`), returns the integer part.
     # Otherwise, returns nil.
     def last_minus_integer(expr)
-      if expr == [:function, 'last', []]
+      if function_call?(expr, 'last', [])
         0
-      elsif expr[0] == :minus && expr[1] == [:function, 'last', []] && expr[2][0] == :literal && expr[2][1].is_a?(Integer)
+      elsif expr[0] == :minus && function_call?(expr[1], 'last', []) && expr[2][0] == :literal && expr[2][1].is_a?(Integer)
         expr[2][1]
       end
+    end
+
+    # Whether expr calls the function name (a Symbol name in a stack given
+    # straight to #match counts too).  With arguments, expr must be exactly
+    # that call, with nothing after it such as `last()[1]`.
+    def function_call?(expr, name, arguments=nil)
+      Array === expr && expr[0] == :function && function_name(expr[1]) == name &&
+        (arguments.nil? || (expr.size == 3 && expr[2] == arguments))
     end
 
     # Pseudo scanner for axis scanning step that nodesets are already collected

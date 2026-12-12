@@ -420,6 +420,34 @@ Coffee beans
       assert_equal([true], XPathParser.new(strict: true).match([:function, :true, []], doc))
     end
 
+    def test_position_function_followed_by_step_in_predicate
+      doc = Document.new("<r><v>1</v><v>2</v><v>3</v></r>")
+      [
+        "//v[last()[1]]",
+        "//v[last()/foo]",
+        "//v[position()[1] = 2]",
+        "//v[position() = last()[1]]",
+        "//v[position() < last()[1]]",
+      ].each do |path|
+        assert_equal([], XPath.match(doc, path), path)
+      end
+    end
+
+    def test_symbol_position_function_in_parsed_predicate
+      doc = Document.new("<r><v>1</v><v>2</v><v>3</v></r>")
+      [
+        [[:eq, [:function, :position, []], [:literal, 2]], ["2"]],
+        [[:function, :last, []], ["3"]],
+        [[:eq, [:function, :count, [[:self, :node]]], [:function, :position, []]], ["1"]],
+      ].each do |predicate, expected|
+        path_stack = [:document, :descendant_or_self, :node,
+                      :child, :qname, "", "v", :predicate, predicate]
+        assert_equal(expected,
+                     XPathParser.new.match(path_stack, doc).map(&:text),
+                     predicate.inspect)
+      end
+    end
+
     def test_underscored_function_name_in_strict_mode
       doc = Document.new("<root/>")
       assert_equal(["root"], XPath::match(doc, "local_name(*)"))
