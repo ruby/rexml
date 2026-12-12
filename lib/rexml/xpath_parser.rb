@@ -241,7 +241,10 @@ module REXML
           end
         when :literal
           trace(:literal, path_stack, nodeset) if @debug
-          return path_stack.shift
+          value = path_stack.shift
+          return value if path_stack.empty?
+
+          nodeset = apply_remaining_predicates(path_stack, value)
         when :attribute
           nodeset = step(path_stack, any_type: :attribute) do
             nodesets = nodeset.map do |node|
@@ -324,7 +327,7 @@ module REXML
         when :union
           left = expr( path_stack.shift, nodeset, context )
           right = expr( path_stack.shift, nodeset, context )
-          return (left | right)
+          return @functions.require_node_set(left) | @functions.require_node_set(right)
         when :neg
           res = expr( path_stack, nodeset, context )
           return -@functions.number(res)
@@ -377,7 +380,7 @@ module REXML
     end
 
     def apply_remaining_predicates(path_stack, value)
-      value = [] unless value.is_a?(Array)
+      @functions.require_node_set(value)
       path_stack.unshift(:node)
       step(path_stack) do
         [:iterate_nodesets, [XPathParser.sort(value, @node_indexes)]]
