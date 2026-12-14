@@ -156,12 +156,6 @@ module REXML
         ENTITYDECL_PATTERN = /(?:#{GEDECL_PATTERN})|(?:#{PEDECL_PATTERN})/um
         CARRIAGE_RETURN_NEWLINE_PATTERN = /\r\n?/
         CHARACTER_REFERENCES = /&#((?:\d+)|(?:x[a-fA-F0-9]+));/
-        DEFAULT_ENTITIES_PATTERNS = {}
-        default_entities = ['gt', 'lt', 'quot', 'apos', 'amp']
-        default_entities.each do |term|
-          DEFAULT_ENTITIES_PATTERNS[term] = /&#{term};/
-        end
-        DEFAULT_ENTITIES_PATTERNS.freeze
         XML_PREFIXED_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
         EXTERNAL_ID_PUBLIC_PATTERN = /\s+#{PUBIDLITERAL}\s+#{SYSTEMLITERAL}/um
         EXTERNAL_ID_SYSTEM_PATTERN  = /\s+#{SYSTEMLITERAL}/um
@@ -603,13 +597,22 @@ module REXML
             entity_expansion_count_before = @entity_expansion_count
             entity_value = entity( entity_reference, entities, expanding: expanding )
             if entity_value
+              entity_expansion_count_delta =
+                @entity_expansion_count - entity_expansion_count_before
               if n > 1
-                entity_expansion_count_delta =
-                  @entity_expansion_count - entity_expansion_count_before
                 record_entity_expansion(entity_expansion_count_delta * (n - 1))
               end
-              re = Private::DEFAULT_ENTITIES_PATTERNS[entity_reference] || /&#{entity_reference};/
-              rv.gsub!( re, entity_value )
+              pattern = "&#{entity_reference};"
+              expanded_size = rv.bytesize
+              delta = entity_value.bytesize - pattern.bytesize
+              rv.gsub!( pattern ) do
+                record_entity_expansion(entity_expansion_count_delta) if (n -= 1) < 0
+                expanded_size += delta
+                if delta > 0 && expanded_size > @entity_expansion_text_limit
+                  raise "entity expansion has grown too large"
+                end
+                entity_value
+              end
               if rv.bytesize > @entity_expansion_text_limit
                 raise "entity expansion has grown too large"
               end
@@ -618,7 +621,7 @@ module REXML
               rv.gsub!( er[0], er[2] ) if er
             end
           end
-          rv.gsub!( Private::DEFAULT_ENTITIES_PATTERNS['amp'], '&' )
+          rv.gsub!( '&amp;', '&' )
         end
         rv
       end
