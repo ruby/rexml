@@ -1,5 +1,29 @@
 # News
 
+# News
+
+## 3.4.8 - 2026-12-15 {#version-3-4-8}
+
+### Improvements
+
+  * Reduce Memory Usage
+    * Patch by NAITOH Jun
+    * Reported by Dickson Wu
+
+### Fixes
+
+  * Fixed an issue where unrelated entities were being expanded
+    * Patch by NAITOH Jun
+    * Reported by Zac
+
+### Thanks
+
+  * NAITOH Jun
+
+  * Dickson Wu
+
+  * Zac
+
 ## 3.4.7 - 2026-12-09 {#version-3-4-7}
 
 ### Fixes
