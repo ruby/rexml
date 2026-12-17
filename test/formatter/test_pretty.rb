@@ -1,7 +1,8 @@
 module REXMLTests
   class PrettyFormatterTest < Test::Unit::TestCase
-    def format(node, indentation=2)
+    def format(node, indentation=2, width: nil)
       formatter = REXML::Formatters::Pretty.new(indentation)
+      formatter.width = width if width
       output = +""
       formatter.write(node, output)
       output
@@ -28,6 +29,38 @@ module REXMLTests
       def test_consecutive_spaces_are_squeezed
         document = REXML::Document.new("<a><b>x   y</b></a>")
         assert_equal("<a>\n  <b>\n    x y\n  </b>\n</a>", format(document))
+      end
+
+      def test_wrap_non_ascii
+        document = REXML::Document.new("<r>こんにちは 世界 こんにちは 世界</r>")
+        assert_equal("<r>\n  こんにちは 世界\n  こんにちは 世界\n</r>",
+                     format(document, width: 12))
+      end
+
+      def test_wrap_unbreakable_word
+        document = REXML::Document.new("<r>abcdefghi jkl mno</r>")
+        assert_equal("<r>\n  abcdefghi jkl mno\n</r>",
+                     format(document, width: 8))
+      end
+
+      def test_wrap_deep_nesting_negative_width
+        document = REXML::Document.new("<a><b><c>hello world foo</c></b></a>")
+        assert_equal("<a>\n  <b>\n    <c>\n      hello world foo\n    </c>\n  </b>\n</a>",
+                     format(document, width: 4))
+      end
+
+      def test_wrap_infinite_width
+        text = "hello world " * 10
+        document = REXML::Document.new("<r>#{text}</r>")
+        assert_equal("<r>\n  #{text}\n</r>",
+                     format(document, width: Float::INFINITY))
+      end
+
+      def test_wrap_large_width
+        prefix = "あ" + "a" * 99_999
+        document = REXML::Document.new("<r>#{prefix} b c</r>")
+        assert_equal("<r>\n  #{prefix} b\n  c\n</r>",
+                     format(document, width: 100_005))
       end
     end
   end
