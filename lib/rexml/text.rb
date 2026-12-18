@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+require 'strscan'
 require_relative 'security'
 require_relative 'entity'
 require_relative 'doctype'
@@ -127,19 +128,21 @@ module REXML
         end
       end
 
-      pos = 0
-      while (index = string.index(/<|&/, pos))
-        if string[index] == "<"
-          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+      return string unless string.include?("&") || string.include?("<")
+
+      scanner = StringScanner.new(string)
+      while scanner.skip_until(/<|&/)
+        if scanner.matched == "<"
+          raise "Illegal character \"<\" in raw string #{string.inspect}"
         end
 
-        unless (end_index = string.index(/[^\s];/, index + 1))
-          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+        unless (value = scanner.scan_until(/[^\s];/))
+          raise "Illegal character \"&\" in raw string #{string.inspect}"
         end
+        value.chop!
 
-        value = string[(index + 1)..end_index]
         if /\s/.match?(value)
-          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+          raise "Illegal character \"&\" in raw string #{string.inspect}"
         end
 
         if value[0] == "#"
@@ -147,7 +150,7 @@ module REXML
 
           unless (/\A(\d+|x[0-9a-fA-F]+)\z/.match?(character_reference))
             if character_reference[0] == "x" || character_reference[-1] == "x"
-              raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+              raise "Illegal character \"&\" in raw string #{string.inspect}"
             else
               raise "Illegal character #{string.inspect} in raw string #{string.inspect}"
             end
@@ -159,10 +162,8 @@ module REXML
             raise "Illegal character #{string.inspect} in raw string #{string.inspect}"
           end
         elsif !(ENTITY_NAME_PATTERN.match?(value))
-          raise "Illegal character \"#{string[index]}\" in raw string #{string.inspect}"
+          raise "Illegal character \"&\" in raw string #{string.inspect}"
         end
-
-        pos = end_index + 1
       end
 
       string
