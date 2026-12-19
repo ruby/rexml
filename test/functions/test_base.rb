@@ -293,6 +293,18 @@ module REXMLTests
       assert_equal(5, d.elements.to_a("//*[lang('en')]").size)
     end
 
+    def test_lang_on_attribute
+      doc = Document.new(<<-XML)
+      <root xml:lang="en">
+        <item title="Hello"/>
+        <item title="Bonjour" xml:lang="fr"/>
+      </root>
+      XML
+
+      assert_equal(["Hello"], XPath.match(doc, "//@title[lang('en')]").collect(&:value))
+      assert_equal(["Bonjour"], XPath.match(doc, "//@title[lang('fr')]").collect(&:value))
+    end
+
     def test_lang_prefix_is_not_sublanguage
       d = Document.new(<<-XML)
       <root>

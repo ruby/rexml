@@ -350,6 +350,7 @@ module REXML
     def lang( language )
       lang = false
       node = @context[:node]
+      node = node.element if node&.node_type == :attribute
       attr = nil
       until node.nil?
         if node.node_type == :element
