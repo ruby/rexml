@@ -862,6 +862,7 @@ module REXML
         attributes = {}
         expanded_names = {}
         closed = false
+        need_whitespace = false
         while true
           if @source.match?(">", true)
             return attributes, closed
@@ -870,10 +871,15 @@ module REXML
             return attributes, closed
           elsif match = @source.match(QNAME, true)
             name = match[1]
+            if need_whitespace
+              @source.position -= name.bytesize
+              message = "Missing whitespace before attribute: <#{name}>"
+              raise REXML::ParseException.new(message, @source)
+            end
             prefix = match[2]
             local_part = match[3]
             value = parse_attribute_value_with_equal(name)
-            @source.skip_spaces
+            need_whitespace = !@source.skip_spaces
             if prefix == "xmlns"
               if local_part == "xml"
                 if value != Private::XML_PREFIXED_NAMESPACE
