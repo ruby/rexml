@@ -81,7 +81,7 @@ module REXML
     end
 
     def parse path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       if node.is_a?(Array)
         Kernel.warn("REXML::XPath.each, REXML::XPath.first, REXML::XPath.match dropped support for nodeset...", uplevel: 1)
         return [] if node.empty?
@@ -92,13 +92,13 @@ module REXML
     end
 
     def get_first path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       @document = node.document
       first( path_stack, node )
     end
 
     def predicate path, node
-      path_stack = @parser.parse( path )
+      path_stack = parse_path(path)
       match( path_stack, node )
     end
 
@@ -174,6 +174,43 @@ module REXML
     private
     def strict?
       @strict
+    end
+
+    def parse_path(path)
+      path_stack = @parser.parse(path)
+      validate_function_names(path_stack, path)
+      path_stack
+    end
+
+    # Rejects an unknown function before evaluation, so that the error does
+    # not depend on whether the document reaches the call.  Iterative, as
+    # long "|", "or" and "and" chains are nested one level per operand.
+    def validate_function_names(path_stack, path)
+      stacks = [path_stack]
+      while (stack = stacks.pop)
+        stack.each_with_index do |item, i|
+          case item
+          when Array
+            stacks << item
+          when :function
+            validate_function_name(stack[i + 1], path)
+          end
+        end
+      end
+    end
+
+    def validate_function_name(name, path=nil)
+      return if FunctionsClass::AVAILABLE_FUNCTIONS.include?(function_name(name))
+
+      message = "Unknown XPath function: <#{name}>"
+      message << ": <#{path}>" if path
+      raise ParseException.new(message)
+    end
+
+    def function_name(name)
+      # Accept "local_name" for "local-name" for compatibility.
+      name = name.to_s
+      strict? ? name : name.tr('_', '-')
     end
 
     # Returns a String namespace for a prefix used in xpath
@@ -331,6 +368,8 @@ module REXML
         when :not
         when :function
           func_name = path_stack.shift
+          # A stack given straight to #match has not been through #parse_path.
+          validate_function_name(func_name)
           arguments = path_stack.shift
 
           if nodeset.size != 1
@@ -353,10 +392,7 @@ module REXML
           end
           @functions.context = target_context
 
-          # TODO: Maybe, this is not XPath spec behavior.
-          # This behavior must be reconsidered.
-          func_name = func_name.tr('_', '-') unless strict?
-          result = @functions.call(func_name, args: args, fallback: [])
+          result = @functions.call(function_name(func_name), args: args)
 
           return result if path_stack.empty?
 
@@ -431,7 +467,7 @@ module REXML
         true
       when :function
         # functions that return number is position dependent. eg. `[position() = string-length(@attr)]`
-        %w[number ceiling round floor string-length sum count].include?(predicate_expr[1])
+        %w[number ceiling round floor string-length sum count].include?(predicate_expr[1].to_s)
       when :group
         position_dependent?(predicate_expr[1])
       when :descendant, :descendant_or_self, :ancestor, :ancestor_or_self,
@@ -448,7 +484,7 @@ module REXML
     # Recursively checks if the expression contains position-dependent functions such as position() or last()
     def calls_position_dependent_function?(expr)
       return false unless Array === expr
-      return true if expr[0] == :function && (expr[1] == 'position' || expr[1] == 'last')
+      return true if function_call?(expr, 'position') || function_call?(expr, 'last')
       expr.any? {|part| calls_position_dependent_function?(part) }
     end
 
@@ -463,9 +499,9 @@ module REXML
 
       op, left, right = predicate_expr
       return unless op == :eq || op == :lt || op == :lteq || op == :gt || op == :gteq
-      return unless [left, right].include?([:function, 'position', []])
+      return unless function_call?(left, 'position', []) || function_call?(right, 'position', [])
 
-      if right == [:function, 'position', []]
+      if function_call?(right, 'position', [])
         op = { eq: :eq, lt: :gt, lteq: :gteq, gt: :lt, gteq: :lteq }[op]
         left, right = right, left
       end
@@ -505,11 +541,19 @@ module REXML
     # If the expression is `last()-INTEGER` or `last()` (equivalent to `last()-0`), returns the integer part.
     # Otherwise, returns nil.
     def last_minus_integer(expr)
-      if expr == [:function, 'last', []]
+      if function_call?(expr, 'last', [])
         0
-      elsif expr[0] == :minus && expr[1] == [:function, 'last', []] && expr[2][0] == :literal && expr[2][1].is_a?(Integer)
+      elsif expr[0] == :minus && function_call?(expr[1], 'last', []) && expr[2][0] == :literal && expr[2][1].is_a?(Integer)
         expr[2][1]
       end
+    end
+
+    # Whether expr calls the function name (a Symbol name in a stack given
+    # straight to #match counts too).  With arguments, expr must be exactly
+    # that call, with nothing after it such as `last()[1]`.
+    def function_call?(expr, name, arguments=nil)
+      Array === expr && expr[0] == :function && function_name(expr[1]) == name &&
+        (arguments.nil? || (expr.size == 3 && expr[2] == arguments))
     end
 
     # Pseudo scanner for axis scanning step that nodesets are already collected
