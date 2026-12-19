@@ -950,7 +950,7 @@
 
 
           <div class="method-source-code" id="expand-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 406</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 410</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span>.<span class="ruby-identifier">expand</span>(<span class="ruby-identifier">ref</span>, <span class="ruby-identifier">doctype</span>, <span class="ruby-identifier">filter</span>, <span class="ruby-value">expanding:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">ref</span>[<span class="ruby-value">1</span>] <span class="ruby-operator">==</span> <span class="ruby-string">?</span><span class="ruby-string">#</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">ref</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">==</span> <span class="ruby-string">?</span><span class="ruby-string">x</span>
@@ -1014,7 +1014,7 @@
 
 
           <div class="method-source-code" id="expand_character_reference-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 397</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 401</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span>.<span class="ruby-identifier">expand_character_reference</span>(<span class="ruby-identifier">code_point</span>, <span class="ruby-identifier">reference</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">code_point</span>
   <span class="ruby-keyword">when</span> <span class="ruby-operator">*</span><span class="ruby-constant">VALID_CHAR</span>
@@ -1175,29 +1175,28 @@
 
 
           <div class="method-source-code" id="normalize-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 353</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 358</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">normalize</span>( <span class="ruby-identifier">input</span>, <span class="ruby-identifier">doctype</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">entity_filter</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">input</span>.<span class="ruby-identifier">to_s</span>
-  <span class="ruby-comment"># Doing it like this rather than in a loop improves the speed</span>
-  <span class="ruby-comment">#copy = copy.gsub( EREFERENCE, &#39;&amp;amp;&#39; )</span>
-  <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">gsub</span>( <span class="ruby-string">&quot;</span><span class="ruby-string">&amp;</span><span class="ruby-string">&quot;</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">&amp;amp;</span><span class="ruby-string">&quot;</span> ) <span class="ruby-keyword">if</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">&amp;</span><span class="ruby-string">&quot;</span>)
-  <span class="ruby-keyword">if</span> <span class="ruby-identifier">doctype</span>
-    <span class="ruby-comment"># Replace all ampersands that aren&#39;t part of an entity</span>
+  <span class="ruby-keyword">return</span> <span class="ruby-identifier">copy</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">empty?</span>
+
+  <span class="ruby-keyword">if</span> <span class="ruby-identifier">doctype</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-operator">!</span><span class="ruby-identifier">doctype</span>.<span class="ruby-identifier">entities</span>.<span class="ruby-identifier">equal?</span>(<span class="ruby-constant">DocType</span><span class="ruby-operator">::</span><span class="ruby-constant">DEFAULT_ENTITIES</span>)
+    <span class="ruby-identifier">replacements</span> = <span class="ruby-keyword">nil</span>
     <span class="ruby-identifier">doctype</span>.<span class="ruby-identifier">entities</span>.<span class="ruby-identifier">each_value</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">entity</span><span class="ruby-operator">|</span>
-      <span class="ruby-comment"># Skip an empty value because String#gsub(&quot;&quot;) matches at every position</span>
-      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>.<span class="ruby-identifier">empty?</span>
-      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">entity_filter</span> <span class="ruby-keyword">and</span> <span class="ruby-identifier">entity_filter</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span>)
-      <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">gsub</span>( <span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">&amp;</span><span class="ruby-string">#{</span><span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">;</span><span class="ruby-string">&quot;</span> )
+      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-constant">PREDEFINED_ENTITY_NAMES</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span>)
+      <span class="ruby-identifier">value</span> = <span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>
+      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">empty?</span>
+      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-constant">DEFAULT_ENTITY_PATTERN</span>)
+      <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">entity_filter</span>&amp;.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span>)
+      <span class="ruby-keyword">next</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">value</span>)
+      <span class="ruby-identifier">replacements</span> ||= <span class="ruby-constant">DEFAULT_ENTITY_REPLACEMENTS</span>.<span class="ruby-identifier">dup</span>
+      <span class="ruby-identifier">replacements</span>[<span class="ruby-identifier">value</span>] ||= <span class="ruby-string">&quot;</span><span class="ruby-string">&amp;</span><span class="ruby-string">#{</span><span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">;</span><span class="ruby-string">&quot;</span>
     <span class="ruby-keyword">end</span>
-  <span class="ruby-keyword">else</span>
-    <span class="ruby-comment"># Replace all ampersands that aren&#39;t part of an entity</span>
-    <span class="ruby-constant">DocType</span><span class="ruby-operator">::</span><span class="ruby-constant">DEFAULT_ENTITIES</span>.<span class="ruby-identifier">each_value</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">entity</span><span class="ruby-operator">|</span>
-      <span class="ruby-keyword">if</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>)
-        <span class="ruby-identifier">copy</span> = <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">gsub</span>(<span class="ruby-identifier">entity</span>.<span class="ruby-identifier">value</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">&amp;</span><span class="ruby-string">#{</span><span class="ruby-identifier">entity</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">;</span><span class="ruby-string">&quot;</span> )
-      <span class="ruby-keyword">end</span>
-    <span class="ruby-keyword">end</span>
+    <span class="ruby-keyword">return</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">gsub</span>(<span class="ruby-constant">Regexp</span>.<span class="ruby-identifier">union</span>(<span class="ruby-identifier">replacements</span>.<span class="ruby-identifier">keys</span>), <span class="ruby-identifier">replacements</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">replacements</span>
   <span class="ruby-keyword">end</span>
-  <span class="ruby-identifier">copy</span>
+
+  <span class="ruby-keyword">return</span> <span class="ruby-identifier">copy</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-constant">DEFAULT_ENTITY_PATTERN</span>)
+  <span class="ruby-identifier">copy</span>.<span class="ruby-identifier">gsub</span>(<span class="ruby-constant">DEFAULT_ENTITY_PATTERN</span>, <span class="ruby-constant">DEFAULT_ENTITY_REPLACEMENTS</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1301,7 +1300,7 @@
 
 
           <div class="method-source-code" id="unnormalize-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 378</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/text.rb, line 382</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Text</span><span class="ruby-operator">::</span><span class="ruby-identifier">unnormalize</span>( <span class="ruby-identifier">string</span>, <span class="ruby-identifier">doctype</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">filter</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">illegal</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-value">entity_expansion_text_limit:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">expanding:</span> <span class="ruby-keyword">nil</span> )
   <span class="ruby-identifier">entity_expansion_text_limit</span> ||= <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_text_limit</span>
   <span class="ruby-identifier">sum</span> = <span class="ruby-value">0</span>
