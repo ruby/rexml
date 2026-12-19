@@ -674,6 +674,8 @@
 <span class="ruby-identifier">b</span>.<span class="ruby-identifier">to_s</span> <span class="ruby-comment"># =&gt; &quot;&lt;b&gt;1 &amp;amp;gt; 0 so 0 &amp;amp;lt; 1&lt;/b&gt;&quot;</span>
 </pre>
 
+<p>Note that when Element#add_text is given a <code>String</code> and the last child of the element is already a <a href="../../REXML/Text.html"><code>REXML::Text</code></a> node, the string is appended in that text node’s <code>raw</code> mode (which is <code>true</code> for parsed text nodes). Pass a <a href="../../REXML/Text.html"><code>REXML::Text</code></a> object to Element#add_text to control escaping explicitly.</p>
+
 </main>
 
 <aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
