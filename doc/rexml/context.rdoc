@@ -141,3 +141,9 @@ As is Element.add_text:
   b.add_text(' so 0 &lt; 1')
   a.to_s # => "<a>0 &lt; 1 so 1 &gt; 0</a>"
   b.to_s # => "<b>1 &amp;gt; 0 so 0 &amp;lt; 1</b>"
+
+Note that when Element#add_text is given a +String+ and the last child
+of the element is already a +REXML::Text+ node, the string is appended in
+that text node's +raw+ mode (which is +true+ for parsed text nodes).
+Pass a +REXML::Text+ object to Element#add_text to control escaping
+explicitly.

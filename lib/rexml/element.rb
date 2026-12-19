@@ -1117,6 +1117,20 @@ module REXML
     #   a.add_text('baz')
     #   a.to_a # => ["foo", <b/>, "barbazbaz"]
     #
+    # Note that when the last child of the element is a \REXML::Text node,
+    # the string is appended as is, in that text node's +raw+ mode
+    # (which is +true+ for text nodes created by parsing \XML).
+    # To control whether the added text is escaped, pass a \REXML::Text
+    # object instead:
+    #
+    #   d = REXML::Document.new('<a>foo</a>')
+    #   d.root.add_text(' &amp; bar')
+    #   d.root.to_s # => "<a>foo &amp; bar</a>"
+    #
+    #   d = REXML::Document.new('<a>foo</a>')
+    #   d.root.add_text(REXML::Text.new(' & bar'))
+    #   d.root.to_s # => "<a>foo &amp; bar</a>"
+    #
     # When text node argument +text_node+ is given,
     # appends the node as the last text node in the element;
     # returns +self+:
