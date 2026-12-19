@@ -103,6 +103,11 @@ module REXML
         super
       end
 
+      def write_instruction( node, output )
+        output << ' ' * @level
+        super
+      end
+
       def write_document( node, output )
         # Ok, this is a bit odd.  All XML documents have an XML declaration,
         # but it may not write itself if the user didn't specifically add it,
