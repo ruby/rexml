@@ -63,9 +63,15 @@ module REXML
       @context[:position]
     end
 
+    # XPath defines no conversion from a scalar to a node-set.
+    def require_node_set(value)
+      return value if value.is_a?(Array)
+      raise TypeError, "Expected an XPath node-set, got #{value.class}"
+    end
+
     # Returns the size of the given list of nodes.
     def count( node_set )
-      node_set.size
+      require_node_set(node_set).size
     end
 
     # Since REXML is non-validating, this method is not implemented as it
@@ -89,11 +95,10 @@ module REXML
     # Helper method.
     def target_named_node(node_set = nil)
       node =
-        case node_set
-        when nil
+        if node_set.nil?
           @context[:node]
-        when Array
-          XPathParser.sort(node_set, @node_indexes).first
+        else
+          XPathParser.sort(require_node_set(node_set), @node_indexes).first
         end
       node if node.respond_to?(:namespace)
     end
@@ -406,8 +411,7 @@ module REXML
     end
 
     def sum( nodes )
-      nodes = [nodes] unless nodes.kind_of? Array
-      nodes.inject(0) { |r,n| r + number(string(n)) }
+      require_node_set(nodes).inject(0) { |r,n| r + number(string(n)) }
     end
 
     def floor( number )
