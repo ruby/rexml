@@ -349,29 +349,33 @@ module REXML
     end
 
     EREFERENCE = /&(?!#{Entity::NAME};)/
+    DEFAULT_ENTITY_REPLACEMENTS = { "&" => "&amp;", ">" => "&gt;", "<" => "&lt;", '"' => "&quot;", "'" => "&apos;" }.freeze
+    DEFAULT_ENTITY_PATTERN = /[&><"']/
+    PREDEFINED_ENTITY_NAMES = %w[amp gt lt quot apos].freeze
+    private_constant :DEFAULT_ENTITY_REPLACEMENTS, :DEFAULT_ENTITY_PATTERN, :PREDEFINED_ENTITY_NAMES
+
     # Escapes all possible entities
     def Text::normalize( input, doctype=nil, entity_filter=nil )
       copy = input.to_s
-      # Doing it like this rather than in a loop improves the speed
-      #copy = copy.gsub( EREFERENCE, '&amp;' )
-      copy = copy.gsub( "&", "&amp;" ) if copy.include?("&")
-      if doctype
-        # Replace all ampersands that aren't part of an entity
+      return copy if copy.empty?
+
+      if doctype && !doctype.entities.equal?(DocType::DEFAULT_ENTITIES)
+        replacements = nil
         doctype.entities.each_value do |entity|
-          # Skip an empty value because String#gsub("") matches at every position
-          next if entity.value.nil? or entity.value.empty?
-          next if entity_filter and entity_filter.include?(entity.name)
-          copy = copy.gsub( entity.value, "&#{entity.name};" )
+          next if PREDEFINED_ENTITY_NAMES.include?(entity.name)
+          value = entity.value
+          next if value.nil? || value.empty?
+          next if value.match?(DEFAULT_ENTITY_PATTERN)
+          next if entity_filter&.include?(entity.name)
+          next unless copy.include?(value)
+          replacements ||= DEFAULT_ENTITY_REPLACEMENTS.dup
+          replacements[value] ||= "&#{entity.name};"
         end
-      else
-        # Replace all ampersands that aren't part of an entity
-        DocType::DEFAULT_ENTITIES.each_value do |entity|
-          if copy.include?(entity.value)
-            copy = copy.gsub(entity.value, "&#{entity.name};" )
-          end
-        end
+        return copy.gsub(Regexp.union(replacements.keys), replacements) if replacements
       end
-      copy
+
+      return copy unless copy.match?(DEFAULT_ENTITY_PATTERN)
+      copy.gsub(DEFAULT_ENTITY_PATTERN, DEFAULT_ENTITY_REPLACEMENTS)
     end
 
     # Unescapes all possible entities
