@@ -1,9 +1,25 @@
 require "test/unit"
+require 'rexml/document'
 require 'rexml/parsers/baseparser'
 
 module REXMLTests
   class TestParseText < Test::Unit::TestCase
     class TestInvalid < self
+      def test_cdata_end_in_text
+        parser = REXML::Parsers::BaseParser.new("<a>x]]>y</a>")
+        parser.pull
+        exception = assert_raise(REXML::ParseException) do
+          parser.pull
+        end
+        assert_equal(<<~DETAIL.chomp, exception.to_s)
+          Malformed XML: Unescaped ']]>' in text content
+          Line: 1
+          Position: 12
+          Last 80 unconsumed characters:
+          </a>
+        DETAIL
+      end
+
       def test_text_only
         exception = assert_raise(REXML::ParseException) do
           REXML::Parsers::BaseParser.new('a').pull
@@ -85,6 +101,11 @@ module REXMLTests
       end
 
       assert_equal(["b"], events)
+    end
+
+    def test_cdata_end_split_by_entity_is_valid
+      doc = REXML::Document.new("<a>x]]&gt;y</a>")
+      assert_equal("x]]>y", doc.root.text)
     end
   end
 end
