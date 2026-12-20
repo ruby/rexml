@@ -1,6 +1,46 @@
 # News
 
-# News
+## 3.4.9 - 2026-12-20 {#version-3-4-9}
+
+### Improvements
+
+  * Improved `REXML::Formatters::Pretty#wrap` performance for non-ASCII text
+    * GH-420
+    * Patch by NAITOH Jun
+
+  * Improved `REXML::Text.check` performance with `StringScanner`
+    * GH-422
+    * Patch by NAITOH Jun
+
+  * Documented raw mode behavior of `REXML::Element#add_text`
+    * GH-423
+    * Patch by NAITOH Jun
+
+### Fixes
+
+  * Fixed a bug where `REXML::DocType#write` may use the wrong quote for `SYSTEM` literal
+    * GH-424
+    * Patch by NAITOH Jun
+
+  * Fixed `REXML::Text.normalize` with `DOCTYPE` entities
+    * GH-421
+    * Patch by NAITOH Jun
+
+  * Fixed XPath `lang()` to start at the owning element for attribute nodes
+    * GH-418
+    * Patch by Andy Zhang
+
+  * Rejected unescaped `]]>` in text content
+    * GH-409
+    * Patch by Vlad George Iftode
+
+### Thanks
+
+  * NAITOH Jun
+
+  * Andy Zhang
+
+  * Vlad George Iftode
 
 ## 3.4.8 - 2026-12-15 {#version-3-4-8}
 
