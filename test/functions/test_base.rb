@@ -263,6 +263,20 @@ module REXMLTests
       assert_equal(0.00001, REXML::XPath.first(doc, "number(string(0.00001))"))
     end
 
+    def test_string_with_references
+      doc = REXML::Document.new(<<~XML)
+      <!DOCTYPE root [<!ENTITY name "REXML">]>
+      <root><a>a&amp;b&lt;c</a><b>&#65;&#x42;</b><c>I like &name;</c></root>
+      XML
+      assert_equal("a&b<c", REXML::XPath.first(doc, "string(/root/a)"))
+      assert_equal("a&b<c", REXML::XPath.first(doc, "string(/root/a/text())"))
+      assert_equal(5, REXML::XPath.first(doc, "string-length(/root/a)"))
+      assert_equal("AB", REXML::XPath.first(doc, "string(/root/b)"))
+      assert_equal("I like REXML", REXML::XPath.first(doc, "string(/root/c)"))
+      assert_equal([doc.root.elements["a"]],
+                   REXML::XPath.match(doc, "/root/a[. = 'a&b<c']"))
+    end
+
     # Submitted by Kou
     def test_lang
       d = Document.new(<<-XML)

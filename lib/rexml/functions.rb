@@ -136,7 +136,7 @@ module REXML
     def string( object=@context[:node] )
       if object.respond_to?(:node_type)
         case object.node_type
-        when :attribute
+        when :attribute, :text
           object.value
         when :element
           string_value(object)
@@ -187,7 +187,7 @@ module REXML
       rv = ""
       o.children.each { |e|
         if e.node_type == :text
-          rv << e.to_s
+          rv << e.value
         elsif e.node_type == :element
           rv << string_value( e )
         end
