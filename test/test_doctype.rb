@@ -115,6 +115,19 @@ module REXMLTests
             assert_equal("<!DOCTYPE root SYSTEM 'root\".dtd'>",
                          doctype.to_s)
           end
+
+          def test_to_s_parsed_double_quote
+            xml = %q(<!DOCTYPE root SYSTEM 'root".dtd'><root/>)
+            doc = REXML::Document.new(xml)
+            assert_equal(xml, doc.to_s)
+          end
+
+          def test_to_s_parsed_single_quote_apostrophe
+            xml = %q(<!DOCTYPE root SYSTEM "root'.dtd"><root/>)
+            doc = REXML::Document.new(xml)
+            doc.context[:prologue_quote] = :apostrophe
+            assert_equal(xml, doc.to_s)
+          end
         end
       end
 
