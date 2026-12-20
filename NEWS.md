@@ -1,5 +1,38 @@
 # News
 
+## 3.5.0 - 2026-12-21 {#version-3-5-0}
+
+### Improvements
+
+  * Avoided copying inherited namespaces in `REXML::Parsers::SAX2Parser`, fixing O(n^2) time and memory usage on deeply nested namespace declarations
+    * GH-427
+    * Patch by Gal Be
+
+### Fixes
+
+  * Expanded entity and character references in XPath string values
+    * Matches XPath 1.0; queries matching escaped text (such as `/root/a[. = 'a&amp;b&lt;c']`) no longer match
+    * GH-415
+    * Patch by bardrop
+
+  * Rejected attributes with no whitespace between them (e.g. `<a b='1'c='2'/>`) with `REXML::ParseException`
+    * GH-408
+    * Patch by Vlad George Iftode
+
+  * Fixed `REXML::Formatters::Pretty` to indent processing instructions inside elements to match comments and CDATA sections
+    * GH-400
+    * Patch by Moksh Upadhyay
+
+### Thanks
+
+  * Gal Be
+
+  * bardrop
+
+  * Vlad George Iftode
+
+  * Moksh Upadhyay
+
 ## 3.4.9 - 2026-12-20 {#version-3-4-9}
 
 ### Improvements
