@@ -12,7 +12,8 @@ module REXML
         @parser = BaseParser.new(source)
         @listeners = []
         @procs = []
-        @namespace_stack = [{}]
+        @namespaces = {}
+        @namespace_stack = []
         @prefix_stack = []
         @has_listeners = false
         @tag_stack = []
@@ -123,10 +124,12 @@ module REXML
               event[2].each {|n, v| event[2][n] = @parser.normalize(v)}
               nsdecl = event[2].find_all { |n, value| n =~ /^xmlns(:|$)/ }
               nsdecl.collect! { |n, value| [ n[6..-1], value ] }
-              @namespace_stack.push(@namespace_stack[-1].dup)
+              restore = {}
+              @namespace_stack.push(restore)
               @prefix_stack.push(nsdecl.collect(&:first))
               nsdecl.each do |n,v|
-                @namespace_stack[-1][n] = v
+                restore[n] = @namespaces[n]
+                @namespaces[n] = v
                 # notify observers of namespaces
                 procs.each { |ob| ob.call( n, v ) } if procs
                 listeners.each { |ob| ob.start_prefix_mapping(n, v) } if listeners
@@ -160,9 +163,13 @@ module REXML
             } if listeners
 
             if procs or listeners
-              @namespace_stack.pop
-              # Each frame also holds the mappings of its parents, so only
-              # report the prefixes that this element declared.
+              @namespace_stack.pop.each do |ns_prefix, uri|
+                if uri.nil?
+                  @namespaces.delete(ns_prefix)
+                else
+                  @namespaces[ns_prefix] = uri
+                end
+              end
               declared_prefixes = @prefix_stack.pop
             end
             # find the observers for namespaces
@@ -258,8 +265,7 @@ module REXML
       end
 
       def get_namespace( prefix )
-        current_namespace = @namespace_stack[-1]
-        current_namespace[prefix] || current_namespace[nil]
+        @namespaces[prefix] || @namespaces[nil]
       end
     end
   end

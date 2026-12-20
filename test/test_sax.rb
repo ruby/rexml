@@ -1,10 +1,13 @@
 # frozen_string_literal: false
 
+require 'test/unit'
+require 'core_assertions'
 require 'rexml/sax2listener'
 require 'rexml/parsers/sax2parser'
 
 module REXMLTests
   class SAX2Tester < Test::Unit::TestCase
+    include Test::Unit::CoreAssertions
     include Helper::Fixture
     include REXML
 
@@ -183,6 +186,44 @@ module REXMLTests
         [:end_element, "root"],
         [:end_prefix_mapping, "foo"],
       ], events)
+    end
+
+    def test_namespace_restore_after_shadowing
+      xml = <<-XML
+<root xmlns="d0" xmlns:p="u0">
+  <p:a xmlns="d1" xmlns:p="u1"><p:b /></p:a>
+  <p:c />
+</root>
+      XML
+
+      parser = REXML::Parsers::SAX2Parser.new(xml)
+      elements = []
+      parser.listen(:start_prefix_mapping) { |_prefix, _uri| }
+      parser.listen(:start_element) do |uri, _localname, qname, _attributes|
+        elements << [qname, uri]
+      end
+      parser.parse
+      assert_equal([
+        ["root", "d0"],
+        ["p:a", "u1"],
+        ["p:b", "u1"],
+        ["p:c", "u0"],
+      ], elements)
+    end
+
+    def test_linear_performance_nested_namespace_declarations
+      omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
+      build = ->(n) do
+        openings = n.times.map do |i|
+          "<e xmlns:p#{'%04d' % i}='u#{'%04d' % i}'>"
+        end.join
+        "<r>#{openings}#{'</e>' * n}</r>"
+      end
+      assert_linear_performance([1000, 10000, 20000], rehearsal: 10, pre: build) do |xml|
+        parser = REXML::Parsers::SAX2Parser.new(xml)
+        parser.listen(:start_prefix_mapping) { |_prefix, _uri| }
+        parser.parse
+      end
     end
 
     class EntityExpansionLimitTest < Test::Unit::TestCase
