@@ -746,6 +746,8 @@
   <span class="ruby-keyword">if</span> <span class="ruby-ivar">@public_id_literal</span>
     <span class="ruby-keyword">if</span> <span class="ruby-ivar">@public_id_literal</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">&#39;</span><span class="ruby-string">&quot;</span>)
       <span class="ruby-identifier">quote</span> = <span class="ruby-string">&quot;</span><span class="ruby-string">\&quot;</span><span class="ruby-string">&quot;</span>
+    <span class="ruby-keyword">elsif</span> <span class="ruby-ivar">@public_id_literal</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">\&quot;</span><span class="ruby-string">&quot;</span>)
+      <span class="ruby-identifier">quote</span> = <span class="ruby-string">&quot;</span><span class="ruby-string">&#39;</span><span class="ruby-string">&quot;</span>
     <span class="ruby-keyword">else</span>
       <span class="ruby-identifier">quote</span> = <span class="ruby-ivar">@default_quote</span>
     <span class="ruby-keyword">end</span>
