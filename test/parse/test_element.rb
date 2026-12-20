@@ -64,6 +64,19 @@ Last 80 unconsumed characters:
         DETAIL
       end
 
+      def test_missing_whitespace_between_attributes
+        exception = assert_raise(REXML::ParseException) do
+          parse("<a b='1'c='2'/>")
+        end
+        assert_equal(<<~DETAIL.chomp, exception.to_s)
+          Missing whitespace before attribute: <c>
+          Line: 1
+          Position: 15
+          Last 80 unconsumed characters:
+          c='2'/>
+        DETAIL
+      end
+
       def test_no_end_tag
         exception = assert_raise(REXML::ParseException) do
           parse("<a></")
@@ -162,6 +175,12 @@ Last 80 unconsumed characters:
 
         DETAIL
       end
+    end
+
+    def test_attributes_with_valid_spacing
+      assert_equal("1", parse("<a b='1'/>").root.attributes["b"])
+      assert_equal("2", parse("<a b='1' c='2'></a>").root.attributes["c"])
+      assert_equal("1", parse("<a b='1' ></a>").root.attributes["b"])
     end
 
     def test_combining_character_in_name
