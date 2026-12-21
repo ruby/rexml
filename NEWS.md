@@ -1,5 +1,19 @@
 # News
 
+## 3.5.1 - 2026-12-21 {#version-3-5-1}
+
+### Improvements
+
+  * Optimized `REXML::Element#namespace`, `REXML::Attributes` (`ATTLIST` lookup), and XPath namespace lookup
+    * GH-431
+    * Patch by NAITOH Jun, bardrop
+
+### Thanks
+
+  * NAITOH Jun
+
+  * bardrop
+
 ## 3.5.0 - 2026-12-21 {#version-3-5-0}
 
 ### Improvements
