@@ -1534,15 +1534,33 @@ module REXML
     end
 
     # Returns namespace of the element
-    def _namespace_internal(namespaces = _calculate_namespaces) # :nodoc:
-      _namespace_lookup_internal(prefix, namespaces)
+    def _namespace_internal # :nodoc:
+      _namespace_lookup_internal(prefix)
     end
 
     # Lookup namespace for the given prefix in the context of the element
-    def _namespace_lookup_internal(prefix, namespaces = _calculate_namespaces) # :nodoc:
+    def _namespace_lookup_internal(prefix, cache_by_prefix = nil, attlist_mappings = nil, default_empty: true) # :nodoc:
       prefix = (prefix == '') ? 'xmlns' : prefix.delete_prefix("xmlns:")
-      ns = Namespace.resolve_prefix(prefix, namespaces)
-      ns = +'' if ns.nil? and prefix == 'xmlns'
+      return Namespace.resolve_prefix(prefix, nil) if prefix == 'xml'
+
+      ns = _lookup_namespace(prefix, cache_by_prefix, attlist_mappings)
+      ns = +'' if ns.nil? && default_empty && prefix == 'xmlns'
+      ns
+    end
+
+    def _lookup_namespace(prefix, cache_by_prefix, attlist_mappings) # :nodoc:
+      attr_key = (prefix == 'xmlns') ? 'xmlns' : "xmlns:#{prefix}"
+      cache = cache_by_prefix && (cache_by_prefix[attr_key] ||= {}.compare_by_identity)
+      return cache[self] if cache&.key?(self)
+
+      attlist_mappings ||= document&.doctype&._attlist_mappings || {}
+      attr = attributes._get_attribute(attr_key, attlist_mappings)
+      ns = if attr
+             attr.value
+           elsif parent
+             parent._lookup_namespace(prefix, cache_by_prefix, attlist_mappings)
+           end
+      cache[self] = ns if cache
       ns
     end
 
