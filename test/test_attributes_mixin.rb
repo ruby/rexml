@@ -46,5 +46,19 @@ module REXMLTests
       assert_equal("dtd-y", attrs.get_attribute_ns("urn:own:a", "y").value)
       assert_equal({ "a" => "urn:own:a" }, attrs.namespaces)
     end
+
+    def test_attlist_implied_attributes
+      xml = <<~XML
+        <!DOCTYPE root [
+          <!ATTLIST a xmlns CDATA #IMPLIED x CDATA #IMPLIED>
+        ]>
+        <root xmlns="urn:1"><a/></root>
+      XML
+      a = REXML::Document.new(xml).root.elements[1]
+      assert_equal("urn:1", a.namespace)
+      assert_equal({ "xmlns" => "urn:1" }, a.namespaces)
+      assert_nil(a.attributes["x"])
+      assert_nil(a.attributes.get_attribute_ns("", "x"))
+    end
   end
 end

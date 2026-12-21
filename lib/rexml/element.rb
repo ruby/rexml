@@ -2606,7 +2606,7 @@ module REXML
       return unless raw_attlist
 
       raw_attlist.each do |key, value|
-        next if key?(key)
+        next if value.nil? || key?(key)
         attr = Attribute.new(key, value)
         attr.element = @element
         yield attr
