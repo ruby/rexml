@@ -1534,15 +1534,33 @@ module REXML
     end
 
     # Returns namespace of the element
-    def _namespace_internal(namespaces = _calculate_namespaces) # :nodoc:
-      _namespace_lookup_internal(prefix, namespaces)
+    def _namespace_internal # :nodoc:
+      _namespace_lookup_internal(prefix)
     end
 
     # Lookup namespace for the given prefix in the context of the element
-    def _namespace_lookup_internal(prefix, namespaces = _calculate_namespaces) # :nodoc:
+    def _namespace_lookup_internal(prefix, cache_by_prefix = nil, attlist_mappings = nil, default_empty: true) # :nodoc:
       prefix = (prefix == '') ? 'xmlns' : prefix.delete_prefix("xmlns:")
-      ns = Namespace.resolve_prefix(prefix, namespaces)
-      ns = +'' if ns.nil? and prefix == 'xmlns'
+      return Namespace.resolve_prefix(prefix, nil) if prefix == 'xml'
+
+      ns = _lookup_namespace(prefix, cache_by_prefix, attlist_mappings)
+      ns = +'' if ns.nil? && default_empty && prefix == 'xmlns'
+      ns
+    end
+
+    def _lookup_namespace(prefix, cache_by_prefix, attlist_mappings) # :nodoc:
+      attr_key = (prefix == 'xmlns') ? 'xmlns' : "xmlns:#{prefix}"
+      cache = cache_by_prefix && (cache_by_prefix[attr_key] ||= {}.compare_by_identity)
+      return cache[self] if cache&.key?(self)
+
+      attlist_mappings ||= document&.doctype&._attlist_mappings || {}
+      attr = attributes._get_attribute(attr_key, attlist_mappings)
+      ns = if attr
+             attr.value
+           elsif parent
+             parent._lookup_namespace(prefix, cache_by_prefix, attlist_mappings)
+           end
+      cache[self] = ns if cache
       ns
     end
 
@@ -2344,7 +2362,11 @@ module REXML
     #   attrs.get_attribute('nosuch')        # => nil
     #
     def get_attribute( name )
-      fetch(name, nil) || attlist_attributes[name]
+      _get_attribute(name)
+    end
+
+    def _get_attribute(name, attlist_mappings = nil) # :nodoc:
+      fetch(name, nil) || attlist_attribute(name, attlist_mappings)
     end
 
     # :call-seq:
@@ -2577,26 +2599,38 @@ module REXML
     # the element's attribute takes precedence.
     def each_effective_attribute(attlist_mappings = nil)
       return to_enum(__method__, attlist_mappings) unless block_given?
-      attlist = attlist_attributes(attlist_mappings)
-      attributes = attlist.empty? ? self : attlist.merge(self)
-      attributes.each_value do |attribute|
+      each_own_attribute do |attribute|
         yield attribute
+      end
+      raw_attlist = raw_attlist_attributes(attlist_mappings)
+      return unless raw_attlist
+
+      raw_attlist.each do |key, value|
+        next if value.nil? || key?(key)
+        attr = Attribute.new(key, value)
+        attr.element = @element
+        yield attr
       end
     end
 
     alias each_own_attribute each_value
     private :each_own_attribute
 
-    def attlist_attributes(attlist_mappings = nil)
+    def raw_attlist_attributes(attlist_mappings = nil)
       attlist_mappings ||= @element.document&.doctype&._attlist_mappings
-      return {} unless attlist_mappings
+      return nil if attlist_mappings.nil? || attlist_mappings.empty?
 
       expn = @element.is_a?(Document) ? @element.doctype&.name : @element.expanded_name
-      attlist_mappings[expn]&.map do |key, value|
-        attr = Attribute.new(key, value)
-        attr.element = @element
-        [key, attr]
-      end.to_h
+      attlist_mappings[expn]
+    end
+
+    def attlist_attribute(name, attlist_mappings = nil)
+      value = raw_attlist_attributes(attlist_mappings)&.[](name)
+      return nil if value.nil?
+
+      attr = Attribute.new(name, value)
+      attr.element = @element
+      attr
     end
   end
 end

@@ -56,5 +56,39 @@ XML
         elem.namespace
       end
     end
+
+    def test_namespace_shadowing_and_attlist
+      xml = <<~XML
+        <!DOCTYPE root [
+          <!ATTLIST root xmlns:d CDATA "urn:dtd">
+          <!ATTLIST p:a xmlns:d CDATA "urn:dtd-a">
+        ]>
+        <root xmlns="urn:default" xmlns:p="urn:p0">
+          <p:a xmlns="" xmlns:p="urn:p1">
+            <b/>
+            <p:c/>
+            <d:e/>
+          </p:a>
+          <p:f/>
+        </root>
+      XML
+      doc = Document.new(xml)
+      root = doc.root
+      a = root.elements[1]
+      b = a.elements[1]
+      c = a.elements[2]
+      e = a.elements[3]
+      f = root.elements[2]
+
+      assert_equal("urn:default", root.namespace)
+      assert_equal("urn:p1", a.namespace)
+      assert_equal("", b.namespace)
+      assert_equal("urn:p1", c.namespace)
+      assert_equal("urn:dtd-a", e.namespace)
+      assert_equal("urn:p0", f.namespace)
+      assert_equal("urn:dtd", f.namespace("d"))
+      assert_equal({ "xmlns" => "", "p" => "urn:p1", "d" => "urn:dtd-a" }, b.namespaces)
+      assert_equal({ "xmlns" => "urn:default", "p" => "urn:p0", "d" => "urn:dtd" }, f.namespaces)
+    end
   end
 end
