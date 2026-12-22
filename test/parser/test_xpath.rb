@@ -319,8 +319,9 @@ module REXMLTests
       parser = REXML::Parsers::XPathParser.new
       seq = [1000, 10000, 150000]
       ["=", " or b"].each do |operation|
-        assert_linear_performance(seq, rehearsal: 10) do |n|
-          parser.parse("a" + operation * n)
+        build = ->(n) { "a" + operation * n }
+        assert_linear_performance(seq, rehearsal: 10, pre: build) do |xpath|
+          parser.parse(xpath)
         end
       end
     end
