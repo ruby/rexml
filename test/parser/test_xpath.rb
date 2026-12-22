@@ -1,10 +1,14 @@
 # frozen_string_literal: false
 
 require "test/unit"
+require "core_assertions"
+
 require "rexml/parsers/xpathparser"
 
 module REXMLTests
   class TestParserXPathParser < Test::Unit::TestCase
+    include Test::Unit::CoreAssertions
+
     sub_test_case("#abbreviate") do
       def abbreviate(xpath)
         parser = REXML::Parsers::XPathParser.new
@@ -308,6 +312,18 @@ module REXMLTests
       assert_equal(parser.parse("a/b/* * 2"), parser.parse("a/b/**2"))
       # number(*) * number(*/*) * number(*)
       assert_equal(parser.parse("* * */* * *"), parser.parse("***/***"))
+    end
+
+    def test_linear_performance_binary_operators
+      omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
+      parser = REXML::Parsers::XPathParser.new
+      seq = [1000, 10000, 150000]
+      ["=", " or b"].each do |operation|
+        build = ->(n) { "a" + operation * n }
+        assert_linear_performance(seq, rehearsal: 10, pre: build) do |xpath|
+          parser.parse(xpath)
+        end
+      end
     end
   end
 end
