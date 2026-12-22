@@ -1,5 +1,20 @@
 # News
 
+## 3.5.2 - 2026-12-23 {#version-3-5-2}
+
+### Improvements
+
+  * Improved `REXML::Parsers::XPathParser#parse` to run in linear time on long XPath expressions with many operators
+    * GH-434
+    * Patch by Hiroshi SHIBATA
+    * Reported by Manu
+
+### Thanks
+
+  * Hiroshi SHIBATA
+
+  * Manu
+
 ## 3.5.1 - 2026-12-21 {#version-3-5-1}
 
 ### Improvements
