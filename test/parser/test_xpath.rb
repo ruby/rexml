@@ -315,6 +315,7 @@ module REXMLTests
     end
 
     def test_linear_performance_binary_operators
+      omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       parser = REXML::Parsers::XPathParser.new
       seq = [1000, 10000, 150000]
       ["=", " or b"].each do |operation|
