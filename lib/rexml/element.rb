@@ -5,6 +5,7 @@ require_relative "attribute"
 require_relative "cdata"
 require_relative "xpath"
 require_relative "parseexception"
+require_relative "formatters/transitive"
 
 module REXML
   # An \REXML::Element object represents an XML element.
@@ -1522,7 +1523,6 @@ module REXML
       Kernel.warn("#{self.class.name}#write is deprecated.  See REXML::Formatters", uplevel: 1)
       formatter = if indent > -1
           if transitive
-            require_relative "formatters/transitive"
             REXML::Formatters::Transitive.new( indent, ie_hack )
           else
             REXML::Formatters::Pretty.new( indent, ie_hack )
