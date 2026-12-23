@@ -14,6 +14,24 @@ module REXML
         @parser.add_listener( listener )
       end
 
+      # XML 1.0 WFC "Entity Declared": in a document with no DTD, a reference
+      # to an entity that is not predefined and not declared is not well-formed.
+      # Only checked when the document has no DOCTYPE at all; a DOCTYPE may
+      # declare the entity in an external subset, which this parser does not read.
+      PREDEFINED_ENTITY_NAMES = %w[amp lt gt quot apos].freeze
+      UNDECLARED_REFERENCE = /&(?!#)(#{Entity::NAME});/um
+
+      def check_undeclared_references(string)
+        return if string.nil? or !string.include?("&")
+        return unless @build_context.respond_to?(:document)
+        document = @build_context.document
+        return if document.nil? or document.doctype
+        string.scan(UNDECLARED_REFERENCE) do |(name)|
+          next if PREDEFINED_ENTITY_NAMES.include?(name)
+          raise ParseException.new("Undeclared entity reference: &#{name}; (no DOCTYPE)", @parser.source)
+        end
+      end
+
       def parse
         entities = nil
         begin
@@ -26,11 +44,13 @@ module REXML
             when :start_element
               el = @build_context = @build_context.add_element( event[1] )
               event[2].each do |key, value|
+                check_undeclared_references(value)
                 el.attributes[key]=Attribute.new(key,value,self)
               end
             when :end_element
               @build_context = @build_context.parent
             when :text
+              check_undeclared_references(event[1])
               if @build_context[-1].instance_of? Text
                 @build_context[-1] << event[1]
               else
