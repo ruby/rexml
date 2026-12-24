@@ -444,7 +444,6 @@ module REXML
             # here explicitly.
             @source.ensure_buffer
             if @source.match?("/", true)
-              @namespaces_restore_stack.pop
               last_tag = @tags.pop
               md = @source.match(Private::CLOSE_PATTERN, true)
               if md and !last_tag
@@ -457,6 +456,7 @@ module REXML
                 @source.position = start_position if md.nil?
                 raise REXML::ParseException.new(message, @source)
               end
+              pop_namespaces_restore
               return [ :end_element, last_tag ]
             elsif @source.match?("!", true)
               #STDERR.puts "SOURCE BUFFER = #{source.buffer}, #{source.buffer.size}"
