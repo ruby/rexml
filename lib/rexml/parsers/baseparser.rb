@@ -772,7 +772,11 @@ module REXML
         unless @source.match?("version", true)
           raise ParseException.new("Malformed XML: XML declaration misses version", @source)
         end
-        @version = parse_attribute_value_with_equal("xml")
+        version = parse_attribute_value_with_equal("xml")
+        unless /\A1\.[0-9]+\z/.match?(version)
+          raise ParseException.new("Malformed XML: Invalid XML declaration version: <#{version}>", @source)
+        end
+        @version = version
         unless @source.skip_spaces
           unless @source.match?("?>", true)
             raise ParseException.new("Malformed XML: Unclosed XML declaration", @source)
