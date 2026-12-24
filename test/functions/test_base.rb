@@ -425,6 +425,9 @@ Coffee beans
         "concat(1(), 'x')",
         "concat(1.5(), 'x')",
         "(42())",
+        "//foo[2string-length(.)]",
+        "//foo[@bar=2starts-with(., 'x')]",
+        "//foo[1e5-floor(3)]",
       ].each do |path|
         assert_raise(ParseException, path) do
           XPath::match(doc, path)
