@@ -860,13 +860,15 @@ module REXML
 
       def parse_attributes(prefixes)
         attributes = {}
-        expanded_names = {}
+        prefixed_names = []
         closed = false
         need_whitespace = false
         while true
           if @source.match?(">", true)
+            check_attribute_namespace_conflict(prefixed_names, ">")
             return attributes, closed
           elsif @source.match?("/>", true)
+            check_attribute_namespace_conflict(prefixed_names, "/>")
             closed = true
             return attributes, closed
           elsif match = @source.match(QNAME, true)
@@ -895,6 +897,7 @@ module REXML
               add_namespace(local_part, value)
             elsif prefix
               prefixes << prefix unless prefix == "xml"
+              prefixed_names << [prefix, local_part]
             end
 
             if attributes[name]
@@ -902,25 +905,34 @@ module REXML
               raise REXML::ParseException.new(msg, @source, self)
             end
 
-            unless prefix == "xmlns"
-              uri = @namespaces[prefix]
-              expanded_name = [uri, local_part]
-              existing_prefix = expanded_names[expanded_name]
-              if existing_prefix
-                message = "Namespace conflict in adding attribute " +
-                          "\"#{local_part}\": " +
-                          "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
-                          "prefix \"#{prefix}\" = \"#{uri}\""
-                raise REXML::ParseException.new(message, @source, self)
-              end
-              expanded_names[expanded_name] = prefix
-            end
-
             attributes[name] = value
           else
             message = "Invalid attribute name: <#{@source.buffer.split(%r{[/>\s]}).first}>"
             raise REXML::ParseException.new(message, @source)
           end
+        end
+      end
+
+      # This must be called after all attributes in a tag are parsed, because
+      # a namespace declaration also applies to the attributes before it.
+      #
+      # See also: https://www.w3.org/TR/xml-names/#uniqAttrs
+      def check_attribute_namespace_conflict(prefixed_names, tag_end)
+        expanded_names = {}
+        prefixed_names.each do |prefix, local_part|
+          uri = @namespaces[prefix]
+          next if uri.nil? # The caller reports undefined prefixes.
+          expanded_name = [uri, local_part]
+          existing_prefix = expanded_names[expanded_name]
+          if existing_prefix
+            @source.position -= tag_end.bytesize
+            message = "Namespace conflict in adding attribute " +
+                      "\"#{local_part}\": " +
+                      "Prefix \"#{existing_prefix}\" = \"#{uri}\" and " +
+                      "prefix \"#{prefix}\" = \"#{uri}\""
+            raise REXML::ParseException.new(message, @source, self)
+          end
+          expanded_names[expanded_name] = prefix
         end
       end
     end

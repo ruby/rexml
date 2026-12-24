@@ -152,6 +152,40 @@ Last 80 unconsumed characters:
       end
     end
 
+    def test_attribute_namespace_declared_after_attribute
+      # https://www.w3.org/TR/xml-names/#uniqAttrs
+      root = Document.new(<<-XML).root
+<x n1:a="1" a="2" n2:a="3"
+   xmlns:n1="http://www.w3.org/1" xmlns:n2="http://www.w3.org/2"/>
+      XML
+      assert_equal(["1", "2", "3"],
+                   ["n1:a", "a", "n2:a"].collect {|name| root.attributes[name]})
+    end
+
+    def test_attribute_namespace_conflict_declared_after_attribute
+      # https://www.w3.org/TR/xml-names/#uniqAttrs
+      message = <<-MESSAGE.chomp
+Namespace conflict in adding attribute "a": Prefix "n1" = "http://www.w3.org" and prefix "n2" = "http://www.w3.org"
+Line: 2
+Position: 118
+Last 80 unconsumed characters:
+>
+      MESSAGE
+      assert_raise(REXML::ParseException.new(message)) do
+        Document.new(<<-XML)
+<x xmlns:n1="http://www.w3.org/1" xmlns:n2="http://www.w3.org">
+  <bad n1:a="1" n2:a="2" xmlns:n1="http://www.w3.org"></bad>
+</x>
+        XML
+      end
+    end
+
+    def test_attribute_undefined_namespaces
+      assert_raise(REXML::UndefinedNamespaceException) do
+        Document.new('<bad n1:a="1" n2:a="2"/>')
+      end
+    end
+
     def test_attribute_default_namespace
       # https://www.w3.org/TR/xml-names/#uniqAttrs
       document = Document.new(<<-XML)
