@@ -237,20 +237,14 @@ module REXML
     # Return element's namespace URI while caching the
     # intermediate result to speed up retrieval of namespaces
     def element_namespace(element)
-      element._namespace_internal(element_namespaces(element))
-    end
-
-    # Returns a hash of namespaces for the given element while caching the
-    # intermediate result to speed up retrieval of namespaces
-    def element_namespaces(element)
-      @attlist_mappings ||= @document&.doctype&._attlist_mappings || {}
-      element._calculate_namespaces(@element_namespaces_cache, @attlist_mappings)
+      element_namespace_lookup(element, element.prefix)
     end
 
     # Returns namespace of the prefix in the context of the element,
     # while caching the intermediate result to speed up retrieval of namespaces
-    def element_namespace_lookup(element, prefix)
-      element._namespace_lookup_internal(prefix, element_namespaces(element))
+    def element_namespace_lookup(element, prefix, default_empty: true)
+      @attlist_mappings ||= @document&.doctype&._attlist_mappings || {}
+      element._namespace_lookup_internal(prefix, @element_namespaces_cache, @attlist_mappings, default_empty: default_empty)
     end
 
     # Expr takes a stack of path elements and a set of nodes (either a Parent
@@ -776,11 +770,11 @@ module REXML
         ->(node) do
           case node.node_type
           when :element
-            namespaces = @namespaces || element_namespaces(node)
-            element_namespace(node) == Namespace.resolve_prefix(prefix, namespaces)
+            expected = @namespaces ? Namespace.resolve_prefix(prefix, @namespaces) : element_namespace_lookup(node, prefix, default_empty: false)
+            element_namespace(node) == expected
           when :attribute
-            namespaces = @namespaces || element_namespaces(node.element)
-            attribute_namespace(node) == Namespace.resolve_prefix(prefix, namespaces)
+            expected = @namespaces ? Namespace.resolve_prefix(prefix, @namespaces) : element_namespace_lookup(node.element, prefix, default_empty: false)
+            attribute_namespace(node) == expected
           else
             false
           end

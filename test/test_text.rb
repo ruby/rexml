@@ -63,6 +63,44 @@ module REXMLTests
                    Text.new("abc aaa", false, document.root).to_s)
     end
 
+    def test_normalize_redeclared_predefined_entities
+      document = REXML::Document.new(<<-XML)
+<!DOCTYPE root [
+  <!ENTITY lt "&#60;">
+  <!ENTITY gt "&#62;">
+  <!ENTITY amp "&#38;">
+  <!ENTITY quot "&#34;">
+  <!ENTITY apos "&#39;">
+]>
+<root/>
+      XML
+      assert_equal("a &lt; b &gt; c &amp; &quot;d&quot; &apos;e&apos;",
+                   Text.new(%q{a < b > c & "d" 'e'}, false, document.root).to_s)
+    end
+
+    def test_normalize_does_not_resubstitute_entity_references
+      document = REXML::Document.new(<<-XML)
+<!DOCTYPE root [
+  <!ENTITY e "a">
+]>
+<root/>
+      XML
+      assert_equal("&e; &amp; b",
+                   Text.new("a & b", false, document.root).to_s)
+    end
+
+    def test_normalize_custom_entity_with_special_characters
+      document = REXML::Document.new(<<-XML)
+<!DOCTYPE root [
+  <!ENTITY expr "a < b">
+  <!ENTITY company "AT&amp;T">
+]>
+<root/>
+      XML
+      assert_equal("a &lt; b AT&amp;amp;T AT&amp;T",
+                   Text.new("a < b AT&amp;T AT&T", false, document.root).to_s)
+    end
+
     def test_shift_operator_chain
       text = Text.new("original\r\n")
       text << "append1\r\n" << "append2\r\n"

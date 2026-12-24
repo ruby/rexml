@@ -27,6 +27,8 @@ module REXML
       if @public_id_literal
         if @public_id_literal.include?("'")
           quote = "\""
+        elsif @public_id_literal.include?("\"")
+          quote = "'"
         else
           quote = @default_quote
         end
@@ -156,9 +158,16 @@ module REXML
       output << ' '
       output << @name
       if @external_id
+        if @external_id == "SYSTEM"
+          public_id = nil
+          system_id = @long_name || @uri
+        else
+          public_id = @long_name
+          system_id = @uri
+        end
         reference_writer = ReferenceWriter.new(@external_id,
-                                               @long_name,
-                                               @uri,
+                                               public_id,
+                                               system_id,
                                                context)
         reference_writer.write(output)
       end

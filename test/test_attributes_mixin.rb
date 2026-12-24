@@ -30,5 +30,35 @@ module REXMLTests
       assert_nil(@attributes.get_attribute_ns(@ns_default, "a"))
       assert_nil(@attributes.get_attribute_ns("", "xmlns"))
     end
+
+    def test_get_attribute_ns_with_attlist
+      xml = <<~XML
+        <!DOCTYPE test [
+          <!ATTLIST test
+            xmlns:a CDATA "urn:dtd:a"
+            a:x CDATA "dtd-x"
+            a:y CDATA "dtd-y">
+        ]>
+        <test xmlns:a="urn:own:a" a:x="own-x"/>
+      XML
+      attrs = REXML::Document.new(xml).root.attributes
+      assert_equal("own-x", attrs.get_attribute_ns("urn:own:a", "x").value)
+      assert_equal("dtd-y", attrs.get_attribute_ns("urn:own:a", "y").value)
+      assert_equal({ "a" => "urn:own:a" }, attrs.namespaces)
+    end
+
+    def test_attlist_implied_attributes
+      xml = <<~XML
+        <!DOCTYPE root [
+          <!ATTLIST a xmlns CDATA #IMPLIED x CDATA #IMPLIED>
+        ]>
+        <root xmlns="urn:1"><a/></root>
+      XML
+      a = REXML::Document.new(xml).root.elements[1]
+      assert_equal("urn:1", a.namespace)
+      assert_equal({ "xmlns" => "urn:1" }, a.namespaces)
+      assert_nil(a.attributes["x"])
+      assert_nil(a.attributes.get_attribute_ns("", "x"))
+    end
   end
 end

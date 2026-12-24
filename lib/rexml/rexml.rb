@@ -31,7 +31,7 @@
 module REXML
   COPYRIGHT = "Copyright © 2001-2008 Sean Russell <ser@germane-software.com>"
   DATE = "2008/019"
-  VERSION = "3.4.8"
+  VERSION = "3.5.3"
   REVISION = ""
 
   Copyright = COPYRIGHT

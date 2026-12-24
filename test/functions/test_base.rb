@@ -263,6 +263,20 @@ module REXMLTests
       assert_equal(0.00001, REXML::XPath.first(doc, "number(string(0.00001))"))
     end
 
+    def test_string_with_references
+      doc = REXML::Document.new(<<~XML)
+      <!DOCTYPE root [<!ENTITY name "REXML">]>
+      <root><a>a&amp;b&lt;c</a><b>&#65;&#x42;</b><c>I like &name;</c></root>
+      XML
+      assert_equal("a&b<c", REXML::XPath.first(doc, "string(/root/a)"))
+      assert_equal("a&b<c", REXML::XPath.first(doc, "string(/root/a/text())"))
+      assert_equal(5, REXML::XPath.first(doc, "string-length(/root/a)"))
+      assert_equal("AB", REXML::XPath.first(doc, "string(/root/b)"))
+      assert_equal("I like REXML", REXML::XPath.first(doc, "string(/root/c)"))
+      assert_equal([doc.root.elements["a"]],
+                   REXML::XPath.match(doc, "/root/a[. = 'a&b<c']"))
+    end
+
     # Submitted by Kou
     def test_lang
       d = Document.new(<<-XML)
@@ -291,6 +305,18 @@ module REXMLTests
       XML
 
       assert_equal(5, d.elements.to_a("//*[lang('en')]").size)
+    end
+
+    def test_lang_on_attribute
+      doc = Document.new(<<-XML)
+      <root xml:lang="en">
+        <item title="Hello"/>
+        <item title="Bonjour" xml:lang="fr"/>
+      </root>
+      XML
+
+      assert_equal(["Hello"], XPath.match(doc, "//@title[lang('en')]").collect(&:value))
+      assert_equal(["Bonjour"], XPath.match(doc, "//@title[lang('fr')]").collect(&:value))
     end
 
     def test_lang_prefix_is_not_sublanguage

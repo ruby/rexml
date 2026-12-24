@@ -1,5 +1,131 @@
 # News
 
+## 3.5.2 - 2026-12-23 {#version-3-5-2}
+
+### Improvements
+
+  * Improved `REXML::Parsers::XPathParser#parse` to run in linear time on long XPath expressions with many operators
+    * GH-434
+    * Patch by Hiroshi SHIBATA
+    * Reported by Manu
+
+### Thanks
+
+  * Hiroshi SHIBATA
+
+  * Manu
+
+## 3.5.1 - 2026-12-21 {#version-3-5-1}
+
+### Improvements
+
+  * Optimized `REXML::Element#namespace`, `REXML::Attributes` (`ATTLIST` lookup), and XPath namespace lookup
+    * GH-431
+    * Patch by NAITOH Jun, bardrop
+
+### Thanks
+
+  * NAITOH Jun
+
+  * bardrop
+
+## 3.5.0 - 2026-12-21 {#version-3-5-0}
+
+### Improvements
+
+  * Avoided copying inherited namespaces in `REXML::Parsers::SAX2Parser`, fixing O(n^2) time and memory usage on deeply nested namespace declarations
+    * GH-427
+    * Patch by Gal Be
+
+### Fixes
+
+  * Expanded entity and character references in XPath string values
+    * Matches XPath 1.0; queries matching escaped text (such as `/root/a[. = 'a&amp;b&lt;c']`) no longer match
+    * GH-415
+    * Patch by bardrop
+
+  * Rejected attributes with no whitespace between them (e.g. `<a b='1'c='2'/>`) with `REXML::ParseException`
+    * GH-408
+    * Patch by Vlad George Iftode
+
+  * Fixed `REXML::Formatters::Pretty` to indent processing instructions inside elements to match comments and CDATA sections
+    * GH-400
+    * Patch by Moksh Upadhyay
+
+### Thanks
+
+  * Gal Be
+
+  * bardrop
+
+  * Vlad George Iftode
+
+  * Moksh Upadhyay
+
+## 3.4.9 - 2026-12-20 {#version-3-4-9}
+
+### Improvements
+
+  * Improved `REXML::Formatters::Pretty#wrap` performance for non-ASCII text
+    * GH-420
+    * Patch by NAITOH Jun
+
+  * Improved `REXML::Text.check` performance with `StringScanner`
+    * GH-422
+    * Patch by NAITOH Jun
+
+  * Documented raw mode behavior of `REXML::Element#add_text`
+    * GH-423
+    * Patch by NAITOH Jun
+
+### Fixes
+
+  * Fixed a bug where `REXML::DocType#write` may use the wrong quote for `SYSTEM` literal
+    * GH-424
+    * Patch by NAITOH Jun
+
+  * Fixed `REXML::Text.normalize` with `DOCTYPE` entities
+    * GH-421
+    * Patch by NAITOH Jun
+
+  * Fixed XPath `lang()` to start at the owning element for attribute nodes
+    * GH-418
+    * Patch by Andy Zhang
+
+  * Rejected unescaped `]]>` in text content
+    * GH-409
+    * Patch by Vlad George Iftode
+
+### Thanks
+
+  * NAITOH Jun
+
+  * Andy Zhang
+
+  * Vlad George Iftode
+
+## 3.4.8 - 2026-12-15 {#version-3-4-8}
+
+### Improvements
+
+  * Reduce Memory Usage
+    * Patch by NAITOH Jun
+    * Reported by Dickson Wu
+
+### Fixes
+
+  * Fixed an issue where unrelated entities were being expanded
+    * Patch by NAITOH Jun
+    * Reported by Zac
+
+### Thanks
+
+  * NAITOH Jun
+
+  * Dickson Wu
+
+  * Zac
+
 ## 3.4.7 - 2026-12-09 {#version-3-4-7}
 
 ### Fixes
