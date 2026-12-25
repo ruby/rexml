@@ -338,6 +338,65 @@ Last 80 unconsumed characters:
       }
     end
 
+    def test_insert_before_moves_earlier_sibling
+      root = Document.new("<r><a/><b/><c/><d/></r>").root
+      a, _, c, _ = root.children
+      root.insert_before(c, a)
+      assert_equal("<r><b/><a/><c/><d/></r>", root.to_s)
+    end
+
+    def test_insert_before_moves_later_sibling
+      root = Document.new("<r><a/><b/><c/><d/></r>").root
+      _, b, _, d = root.children
+      root.insert_before(b, d)
+      assert_equal("<r><a/><d/><b/><c/></r>", root.to_s)
+    end
+
+    def test_insert_before_itself
+      root = Document.new("<r><a/><b/><c/></r>").root
+      b = root.children[1]
+      root.insert_before(b, b)
+      assert_equal("<r><a/><b/><c/></r>", root.to_s)
+    end
+
+    def test_insert_after_moves_earlier_sibling
+      root = Document.new("<r><a/><b/><c/><d/></r>").root
+      a, b, _, _ = root.children
+      root.insert_after(b, a)
+      assert_equal("<r><b/><a/><c/><d/></r>", root.to_s)
+    end
+
+    def test_insert_after_moves_earlier_sibling_to_end
+      root = Document.new("<r><a/><b/><c/></r>").root
+      a, b, c = root.children
+      root.insert_after(c, a)
+      assert_equal([b, c, a], root.children)
+      assert_equal("<r><b/><c/><a/></r>", root.to_s)
+    end
+
+    def test_insert_after_moves_later_sibling
+      root = Document.new("<r><a/><b/><c/><d/></r>").root
+      a, _, _, d = root.children
+      root.insert_after(a, d)
+      assert_equal("<r><a/><d/><b/><c/></r>", root.to_s)
+    end
+
+    def test_insert_after_itself
+      root = Document.new("<r><a/><b/><c/></r>").root
+      b = root.children[1]
+      root.insert_after(b, b)
+      assert_equal("<r><a/><b/><c/></r>", root.to_s)
+    end
+
+    def test_next_sibling_and_previous_sibling_move_earlier_sibling
+      root = Document.new("<r><a/><b/><c/><d/></r>").root
+      a, b, c, _ = root.children
+      b.next_sibling = a
+      assert_equal("<r><b/><a/><c/><d/></r>", root.to_s)
+      c.previous_sibling = b
+      assert_equal("<r><a/><b/><c/><d/></r>", root.to_s)
+    end
+
     def test_parent
       parent = Parent.new
       begin
