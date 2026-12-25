@@ -174,12 +174,13 @@ module REXMLTests
 
     def test_name_processing_instruction
       doc = REXML::Document.new("<root><?target content?></root>")
-      assert_equal(["target", "target", ""],
-                   [
-                     REXML::XPath.first(doc, "name(//processing-instruction())"),
-                     REXML::XPath.first(doc, "local-name(//processing-instruction())"),
-                     REXML::XPath.first(doc, "namespace-uri(//processing-instruction())"),
-                   ])
+      assert_equal("target", REXML::XPath.first(doc, "name(//processing-instruction())"))
+      assert_equal("target", REXML::XPath.first(doc, "local-name(//processing-instruction())"))
+      assert_equal("", REXML::XPath.first(doc, "namespace-uri(//processing-instruction())"))
+      assert_equal([doc.root.children.first],
+                   REXML::XPath.match(doc, "//processing-instruction()[name() = 'target']"))
+      assert_equal([doc.root.children.first],
+                   REXML::XPath.match(doc, "//processing-instruction()[local-name() = 'target']"))
     end
 
     def test_substring2
