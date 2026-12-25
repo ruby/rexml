@@ -175,12 +175,30 @@ Last 80 unconsumed characters:
 
         DETAIL
       end
+
+      def test_undefined_prefix_after_end_tag
+        exception = assert_raise(REXML::UndefinedNamespaceException) do
+          parse("<a><b xmlns:x='ns-uri'></b><x:c/></a>")
+        end
+        assert_equal("Undefined prefix x found", exception.to_s)
+      end
     end
 
     def test_attributes_with_valid_spacing
       assert_equal("1", parse("<a b='1'/>").root.attributes["b"])
       assert_equal("2", parse("<a b='1' c='2'></a>").root.attributes["c"])
       assert_equal("1", parse("<a b='1' ></a>").root.attributes["b"])
+    end
+
+    def test_restore_namespace_after_end_tag
+      document = parse(<<~XML)
+        <a xmlns:x="ns-uri-x" xmlns:y="ns-uri-y">
+          <b xmlns:x="ns-uri-y"></b>
+          <c x:d="1" y:d="2"/>
+        </a>
+      XML
+      attributes = document.root.elements["c"].attributes
+      assert_equal(["1", "2"], [attributes["x:d"], attributes["y:d"]])
     end
 
     def test_combining_character_in_name
