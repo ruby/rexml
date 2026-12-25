@@ -133,6 +133,43 @@ Last 80 unconsumed characters:
         DETAIL
       end
 
+      data("empty" => "",
+           "no dot" => "1",
+           "major 2" => "2.0",
+           "missing minor" => "1.",
+           "non-digit" => "1.0a",
+           "underscore" => "1.0_1",
+           "leading space" => " 1.0",
+           "trailing space" => "1.0 ")
+      def test_xml_declaration_invalid_version(version)
+        exception = assert_raise(REXML::ParseException) do
+          parse(%Q(<?xml version="#{version}"?><a/>))
+        end
+
+        assert_equal(<<~DETAIL.chomp, exception.to_s)
+          Malformed XML: Invalid XML declaration version: <#{version}>
+          Line: 1
+          Position: #{18 + version.bytesize}
+          Last 80 unconsumed characters:
+          ?>
+        DETAIL
+      end
+
+      def test_xml_declaration_invalid_version_newline
+        exception = assert_raise(REXML::ParseException) do
+          parse("<?xml version=\"1.0\n\"?><a/>")
+        end
+
+        assert_equal(<<~DETAIL.chomp, exception.to_s)
+          Malformed XML: Invalid XML declaration version: <1.0
+          >
+          Line: 2
+          Position: 22
+          Last 80 unconsumed characters:
+          ?>
+        DETAIL
+      end
+
       def test_xml_declaration_unclosed_content
         exception = assert_raise(REXML::ParseException) do
           parse('<?xml version="1.0"')
@@ -209,6 +246,17 @@ Last 80 unconsumed characters:
 ?>
         DETAIL
       end
+    end
+
+    def test_xml_declaration_version
+      doc = parse('<?xml version="1.0"?><a/>')
+      assert_equal("1.0", doc.version)
+
+      doc = parse('<?xml version="1.1"?><a/>')
+      assert_equal("1.1", doc.version)
+
+      doc = parse('<?xml version="1.2"?><a/>')
+      assert_equal("1.2", doc.version)
     end
 
     def test_comment

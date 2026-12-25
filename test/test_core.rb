@@ -842,7 +842,7 @@ Last 80 unconsumed characters:
     end
 
     def test_deep_clone
-      a = Document.new( '<?xml version="1"?><a x="y"><b>text</b>text<c><d><e>text</e></d></c></a>' )
+      a = Document.new( '<?xml version="1.0"?><a x="y"><b>text</b>text<c><d><e>text</e></d></c></a>' )
       b = a.deep_clone
       assert_equal a.to_s, b.to_s
 
