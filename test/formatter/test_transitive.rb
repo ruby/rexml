@@ -7,6 +7,8 @@ module REXMLTests
     include Test::Unit::CoreAssertions
 
     def test_available_with_rexml_document
+      omit("assert_separately is fragile on JRuby") if RUBY_ENGINE == "jruby"
+
       # In a separate process: other tests may have loaded the formatter.
       assert_separately(["-rrexml/document"], <<~RUBY)
         document = REXML::Document.new("<a>text<b/></a>")
