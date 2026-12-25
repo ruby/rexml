@@ -751,7 +751,7 @@ module REXML
         target = path_stack.shift
         ->(node) do
           (node.node_type == :processing_instruction) and
-            (target.empty? or (node.target == target))
+            (target.nil? or (node.target == target))
         end
       when :node
         ->(_node) do
