@@ -1,5 +1,17 @@
 # News
 
+## 3.5.3 - 2026-12-25 {#version-3-5-3}
+
+### Fixes
+
+  * Rejected XML declaration `version` values not matching XML 1.0 `VersionNum` (`1.[0-9]+`) with `REXML::ParseException`
+    * GH-443
+    * Patch by NAITOH Jun
+
+### Thanks
+
+  * NAITOH Jun
+
 ## 3.5.2 - 2026-12-23 {#version-3-5-2}
 
 ### Improvements
