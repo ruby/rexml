@@ -71,5 +71,14 @@ module REXMLTests
                      format(document, width: 100_005))
       end
     end
+
+    class CDataTest < self
+      def test_end_marker
+        document = REXML::Document.new("<a/>")
+        document.root.add(REXML::CData.new("a]]>b"))
+        assert_equal("<a>\n  <![CDATA[a]]]]><![CDATA[>b]]>\n</a>",
+                     format(document))
+      end
+    end
   end
 end
