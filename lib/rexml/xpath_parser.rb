@@ -254,11 +254,7 @@ module REXML
           nodeset = step(path_stack) do
             parents = Set.new.compare_by_identity
             nodeset.each do |node|
-              if node.node_type == :attribute
-                parent = node.element
-              else
-                parent = node.parent
-              end
+              parent = parent_node(node)
               parents << parent if parent
             end
             [:iterate_nodesets, parents.map {|parent| [parent] }]
@@ -543,15 +539,19 @@ module REXML
       end
     end
 
+    # The parent of an attribute is the element that bears it
+    def parent_node(node)
+      node.node_type == :attribute ? node.element : node.parent
+    end
+
     # Scanner for ancestor axis
     def ancestor(nodeset, tester, selector, include_self: false)
-      nodeset = nodeset.select {|node| node.respond_to?(:parent) && node.parent }
       case selector
       when :uniq
         ancestors = Set.new.compare_by_identity
         nodeset.each do |node|
           ancestors << node if include_self
-          parent = node.parent
+          parent = parent_node(node)
           while parent
             break if ancestors.include?(parent)
             ancestors << parent
@@ -564,7 +564,7 @@ module REXML
         nodesets = nodeset.map do |node|
           ancestors = []
           ancestors << node if include_self
-          parent = node.parent
+          parent = parent_node(node)
           while parent
             ancestors << parent
             parent = parent.parent
@@ -1067,7 +1067,9 @@ module REXML
 
     # Scanner for preceding axis
     def preceding(nodeset, tester, selector)
-      nodesets = nodeset.select {|node| node.respond_to?(:parent) }.map {|node| preceding_nodes(node) }
+      # What precedes an attribute is what precedes its element
+      nodes = nodeset.map {|node| node.node_type == :attribute ? node.element : node }.compact
+      nodesets = nodes.map {|node| preceding_nodes(node) }
       non_optimized_nodesets_select(nodesets, tester, selector)
     end
 
@@ -1113,13 +1115,20 @@ module REXML
 
     # Scanner for following axis
     def following(nodeset, tester, selector)
-      anchors = Set.new.compare_by_identity.replace(nodeset)
+      attributes, nodes = nodeset.partition {|node| node.node_type == :attribute }
+      anchors = Set.new.compare_by_identity.replace(nodes)
+      # An attribute comes after its element but before the children of the element
+      attribute_anchors = Set.new.compare_by_identity.replace(attributes.map(&:element).compact)
+      first = anchors.first || attribute_anchors.first
+      return [] unless first
+
       events = []
-      descendant_traverse_event(nodeset.first.document || nodeset.first.root) do |type, node|
+      descendant_traverse_event(first.document || first.root) do |type, node|
         events << :push if type == :leave && anchors.include?(node)
         events << node if !events.empty? && type == :enter && tester.call(node)
+        events << :push if type == :enter && attribute_anchors.include?(node)
       end
-      anchors.size.times { events << :pop }
+      (anchors.size + attribute_anchors.size).times { events << :pop }
       sequence_positional_scan(events, selector)
     end
 
