@@ -1231,7 +1231,7 @@
 
 
           <div class="method-source-code" id="method-c-new-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 319</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 320</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">initialize</span>( <span class="ruby-identifier">arg</span> = <span class="ruby-constant">UNDEFINED</span>, <span class="ruby-identifier">parent</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">context</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-keyword">super</span>(<span class="ruby-identifier">parent</span>)
 
@@ -1364,7 +1364,7 @@
 
 
           <div class="method-source-code" id="method-i-5B-5D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1244</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1245</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">[]</span>(<span class="ruby-identifier">name_or_index</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">name_or_index</span>
   <span class="ruby-keyword">when</span> <span class="ruby-constant">String</span>
@@ -1468,7 +1468,7 @@
 
 
           <div class="method-source-code" id="method-i-add_attribute-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1362</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1363</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_attribute</span>( <span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">key</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Attribute</span>
     <span class="ruby-ivar">@attributes</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">key</span>
@@ -1551,7 +1551,7 @@
 
 
           <div class="method-source-code" id="method-i-add_attributes-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1393</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1394</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_attributes</span> <span class="ruby-identifier">hash</span>
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">hash</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Hash</span>
     <span class="ruby-identifier">hash</span>.<span class="ruby-identifier">each_pair</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span> <span class="ruby-ivar">@attributes</span>[<span class="ruby-identifier">key</span>] = <span class="ruby-identifier">value</span> }
@@ -1629,7 +1629,7 @@
 
 
           <div class="method-source-code" id="method-i-add_element-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 717</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 718</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_element</span> <span class="ruby-identifier">element</span>, <span class="ruby-identifier">attrs</span>=<span class="ruby-keyword">nil</span>
   <span class="ruby-identifier">raise</span> <span class="ruby-string">&quot;</span><span class="ruby-string">First argument must be either an element name, or an Element object</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">element</span>.<span class="ruby-identifier">nil?</span>
   <span class="ruby-identifier">el</span> = <span class="ruby-ivar">@elements</span>.<span class="ruby-identifier">add</span>(<span class="ruby-identifier">element</span>)
@@ -1713,7 +1713,7 @@
 
 
           <div class="method-source-code" id="method-i-add_namespace-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 640</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 641</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_namespace</span>( <span class="ruby-identifier">prefix</span>, <span class="ruby-identifier">uri</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">uri</span>
     <span class="ruby-ivar">@attributes</span>[<span class="ruby-string">&quot;</span><span class="ruby-string">xmlns</span><span class="ruby-string">&quot;</span>] = <span class="ruby-identifier">prefix</span>
@@ -1792,7 +1792,7 @@
 
 
           <div class="method-source-code" id="method-i-add_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1145</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1146</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_text</span>( <span class="ruby-identifier">text</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">text</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">String</span>
     <span class="ruby-keyword">if</span> <span class="ruby-ivar">@children</span>[-<span class="ruby-value">1</span>].<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Text</span>
@@ -1893,7 +1893,7 @@
 
 
           <div class="method-source-code" id="method-i-attribute-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1308</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1309</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">attribute</span>( <span class="ruby-identifier">name</span>, <span class="ruby-identifier">namespace</span>=<span class="ruby-keyword">nil</span> )
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">attributes</span>.<span class="ruby-identifier">get_attribute</span>( <span class="ruby-identifier">name</span> ) <span class="ruby-keyword">if</span> <span class="ruby-identifier">namespace</span>.<span class="ruby-identifier">nil?</span>
 
@@ -1996,7 +1996,7 @@
 
 
           <div class="method-source-code" id="method-i-cdatas-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1437</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1438</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">cdatas</span>
   <span class="ruby-identifier">find_all</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span> <span class="ruby-identifier">child</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">CData</span> }.<span class="ruby-identifier">freeze</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2060,7 +2060,7 @@
 
 
           <div class="method-source-code" id="method-i-clone-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 383</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 384</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">clone</span>
   <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">new</span> <span class="ruby-keyword">self</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2117,7 +2117,7 @@
 
 
           <div class="method-source-code" id="method-i-comments-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1458</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1459</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">comments</span>
   <span class="ruby-identifier">find_all</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span> <span class="ruby-identifier">child</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Comment</span> }.<span class="ruby-identifier">freeze</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2182,7 +2182,7 @@
 
 
           <div class="method-source-code" id="method-i-delete_attribute-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1412</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1413</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">delete_attribute</span>(<span class="ruby-identifier">key</span>)
   <span class="ruby-identifier">attr</span> = <span class="ruby-ivar">@attributes</span>.<span class="ruby-identifier">get_attribute</span>(<span class="ruby-identifier">key</span>)
   <span class="ruby-identifier">attr</span>.<span class="ruby-identifier">remove</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">attr</span>.<span class="ruby-identifier">nil?</span>
@@ -2257,7 +2257,7 @@
 
 
           <div class="method-source-code" id="method-i-delete_element-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 763</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 764</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">delete_element</span> <span class="ruby-identifier">element</span>
   <span class="ruby-ivar">@elements</span>.<span class="ruby-identifier">delete</span> <span class="ruby-identifier">element</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2335,7 +2335,7 @@
 
 
           <div class="method-source-code" id="method-i-delete_namespace-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 672</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 673</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">delete_namespace</span> <span class="ruby-identifier">namespace</span>=<span class="ruby-string">&quot;</span><span class="ruby-string">xmlns</span><span class="ruby-string">&quot;</span>
   <span class="ruby-identifier">namespace</span> = <span class="ruby-string">&quot;</span><span class="ruby-string">xmlns:</span><span class="ruby-string">#{</span><span class="ruby-identifier">namespace</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">namespace</span> <span class="ruby-operator">==</span> <span class="ruby-string">&#39;</span><span class="ruby-string">xmlns</span><span class="ruby-string">&#39;</span>
   <span class="ruby-identifier">attribute</span> = <span class="ruby-identifier">attributes</span>.<span class="ruby-identifier">get_attribute</span>(<span class="ruby-identifier">namespace</span>)
@@ -2410,7 +2410,7 @@
 
 
           <div class="method-source-code" id="method-i-document-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 475</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 476</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">document</span>
   <span class="ruby-identifier">root</span>&amp;.<span class="ruby-identifier">parent</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2481,7 +2481,7 @@
 
 
           <div class="method-source-code" id="method-i-each_element-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 915</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 916</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">each_element</span>( <span class="ruby-identifier">xpath</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span> ) <span class="ruby-comment"># :yields: Element</span>
   <span class="ruby-ivar">@elements</span>.<span class="ruby-identifier">each</span>( <span class="ruby-identifier">xpath</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span> )
 <span class="ruby-keyword">end</span></pre>
@@ -2545,7 +2545,7 @@
 
 
           <div class="method-source-code" id="method-i-each_element_with_attribute-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 832</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 833</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">each_element_with_attribute</span>( <span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">max</span>=<span class="ruby-value">0</span>, <span class="ruby-identifier">name</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span> ) <span class="ruby-comment"># :yields: Element</span>
   <span class="ruby-identifier">each_with_something</span>( <span class="ruby-identifier">proc</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">nil?</span>
@@ -2644,7 +2644,7 @@
 
 
           <div class="method-source-code" id="method-i-each_element_with_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 889</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 890</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">each_element_with_text</span>( <span class="ruby-identifier">text</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-identifier">max</span>=<span class="ruby-value">0</span>, <span class="ruby-identifier">name</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span> ) <span class="ruby-comment"># :yields: Element</span>
   <span class="ruby-identifier">each_with_something</span>( <span class="ruby-identifier">proc</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">text</span>.<span class="ruby-identifier">nil?</span>
@@ -2743,7 +2743,7 @@
 
 
           <div class="method-source-code" id="method-i-get_elements-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 934</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 935</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">get_elements</span>( <span class="ruby-identifier">xpath</span> )
   <span class="ruby-ivar">@elements</span>.<span class="ruby-identifier">to_a</span>( <span class="ruby-identifier">xpath</span> )
 <span class="ruby-keyword">end</span></pre>
@@ -2806,7 +2806,7 @@
 
 
           <div class="method-source-code" id="method-i-get_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1037</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1038</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">get_text</span> <span class="ruby-identifier">path</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-identifier">rv</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">path</span>
@@ -2877,7 +2877,7 @@
 
 
           <div class="method-source-code" id="method-i-has_attributes-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1332</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1333</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">has_attributes?</span>
   <span class="ruby-operator">!</span><span class="ruby-ivar">@attributes</span>.<span class="ruby-identifier">empty?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2935,7 +2935,7 @@
 
 
           <div class="method-source-code" id="method-i-has_elements-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 779</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 780</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">has_elements?</span>
   <span class="ruby-operator">!</span><span class="ruby-ivar">@elements</span>.<span class="ruby-identifier">empty?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -2994,7 +2994,7 @@
 
 
           <div class="method-source-code" id="method-i-has_text-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 987</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 988</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">has_text?</span>
   <span class="ruby-keyword">not</span> <span class="ruby-identifier">text</span>().<span class="ruby-identifier">nil?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -3053,7 +3053,7 @@
 
 
           <div class="method-source-code" id="method-i-ignore_whitespace_nodes-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 512</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 513</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">ignore_whitespace_nodes</span>
   <span class="ruby-ivar">@ignore_whitespace_nodes</span> = <span class="ruby-keyword">false</span>
   <span class="ruby-keyword">if</span> <span class="ruby-ivar">@context</span>
@@ -3114,7 +3114,7 @@
 
 
           <div class="method-source-code" id="method-i-inspect-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 358</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 359</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">inspect</span>
   <span class="ruby-identifier">rv</span> = <span class="ruby-operator">+</span><span class="ruby-string">&quot;</span><span class="ruby-string">&lt;</span><span class="ruby-string">#</span><span class="ruby-ivar">@expanded_name</span><span class="ruby-string">&quot;</span>
 
@@ -3196,7 +3196,7 @@
 
 
           <div class="method-source-code" id="method-i-instructions-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1479</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1480</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">instructions</span>
   <span class="ruby-identifier">find_all</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span> <span class="ruby-identifier">child</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Instruction</span> }.<span class="ruby-identifier">freeze</span>
 <span class="ruby-keyword">end</span></pre>
@@ -3261,7 +3261,7 @@
 
 
           <div class="method-source-code" id="method-i-namespace-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 614</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 615</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">namespace</span>(<span class="ruby-identifier">prefix</span>=<span class="ruby-keyword">nil</span>)
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">prefix</span>.<span class="ruby-identifier">nil?</span>
     <span class="ruby-identifier">_namespace_internal</span>
@@ -3332,7 +3332,7 @@
 
 
           <div class="method-source-code" id="method-i-namespaces-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 590</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 591</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">namespaces</span>
   <span class="ruby-identifier">_calculate_namespaces</span>
 <span class="ruby-keyword">end</span></pre>
@@ -3398,7 +3398,7 @@
 
 
           <div class="method-source-code" id="method-i-next_element-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 948</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 949</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">next_element</span>
   <span class="ruby-identifier">element</span> = <span class="ruby-identifier">next_sibling</span>
   <span class="ruby-identifier">element</span> = <span class="ruby-identifier">element</span>.<span class="ruby-identifier">next_sibling</span> <span class="ruby-keyword">until</span> <span class="ruby-identifier">element</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">element</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Element</span>
@@ -3457,7 +3457,7 @@
 
 
           <div class="method-source-code" id="method-i-node_type-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1166</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1167</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">node_type</span>
   <span class="ruby-value">:</span><span class="ruby-value">element</span>
 <span class="ruby-keyword">end</span></pre>
@@ -3514,7 +3514,7 @@
 
 
           <div class="method-source-code" id="method-i-prefixes-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 564</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 565</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">prefixes</span>
   <span class="ruby-identifier">prefixes</span> = []
   <span class="ruby-identifier">prefixes</span> = <span class="ruby-identifier">parent</span>.<span class="ruby-identifier">prefixes</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">parent</span>
@@ -3583,7 +3583,7 @@
 
 
           <div class="method-source-code" id="method-i-previous_element-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 964</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 965</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">previous_element</span>
   <span class="ruby-identifier">element</span> = <span class="ruby-identifier">previous_sibling</span>
   <span class="ruby-identifier">element</span> = <span class="ruby-identifier">element</span>.<span class="ruby-identifier">previous_sibling</span> <span class="ruby-keyword">until</span> <span class="ruby-identifier">element</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">element</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Element</span>
@@ -3642,7 +3642,7 @@
 
 
           <div class="method-source-code" id="method-i-raw-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 532</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 533</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">raw</span>
   <span class="ruby-ivar">@raw</span> = (<span class="ruby-ivar">@context</span> <span class="ruby-keyword">and</span> <span class="ruby-ivar">@context</span>[<span class="ruby-value">:</span><span class="ruby-value">raw</span>] <span class="ruby-keyword">and</span>
           (<span class="ruby-ivar">@context</span>[<span class="ruby-value">:</span><span class="ruby-value">raw</span>] <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">all</span> <span class="ruby-keyword">or</span>
@@ -3701,7 +3701,7 @@
 
 
           <div class="method-source-code" id="method-i-root-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 443</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 444</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">root</span>
   <span class="ruby-identifier">target</span> = <span class="ruby-keyword">self</span>
   <span class="ruby-keyword">while</span> <span class="ruby-identifier">target</span>
@@ -3774,7 +3774,7 @@
 
 
           <div class="method-source-code" id="method-i-root_node-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 422</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 423</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">root_node</span>
   <span class="ruby-identifier">parent</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">?</span> <span class="ruby-keyword">self</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">parent</span>.<span class="ruby-identifier">root_node</span>
 <span class="ruby-keyword">end</span></pre>
@@ -3854,7 +3854,7 @@
 
 
           <div class="method-source-code" id="method-i-text-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1015</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1016</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">text</span>( <span class="ruby-identifier">path</span> = <span class="ruby-keyword">nil</span> )
   <span class="ruby-identifier">rv</span> = <span class="ruby-identifier">get_text</span>(<span class="ruby-identifier">path</span>)
   <span class="ruby-identifier">rv</span>&amp;.<span class="ruby-identifier">value</span>
@@ -3931,7 +3931,7 @@
 
 
           <div class="method-source-code" id="method-i-text-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1073</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1074</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">text=</span>( <span class="ruby-identifier">text</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">text</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">String</span>
     <span class="ruby-identifier">text</span> = <span class="ruby-constant">Text</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">text</span>, <span class="ruby-identifier">whitespace</span>(), <span class="ruby-keyword">nil</span>, <span class="ruby-identifier">raw</span>() )
@@ -4016,7 +4016,7 @@
 
 
           <div class="method-source-code" id="method-i-texts-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1495</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1496</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">texts</span>
   <span class="ruby-identifier">find_all</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span> <span class="ruby-identifier">child</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Text</span> }.<span class="ruby-identifier">freeze</span>
 <span class="ruby-keyword">end</span></pre>
@@ -4076,7 +4076,7 @@
 
 
           <div class="method-source-code" id="method-i-whitespace-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 489</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 490</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">whitespace</span>
   <span class="ruby-ivar">@whitespace</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-keyword">if</span> <span class="ruby-ivar">@context</span>
@@ -4141,12 +4141,11 @@
 
 
           <div class="method-source-code" id="method-i-write-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1521</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1522</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">write</span>(<span class="ruby-identifier">output</span>=<span class="ruby-identifier">$stdout</span>, <span class="ruby-identifier">indent</span>=-<span class="ruby-value">1</span>, <span class="ruby-identifier">transitive</span>=<span class="ruby-keyword">false</span>, <span class="ruby-identifier">ie_hack</span>=<span class="ruby-keyword">false</span>)
   <span class="ruby-constant">Kernel</span>.<span class="ruby-identifier">warn</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">#{</span><span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">#write is deprecated.  See REXML::Formatters</span><span class="ruby-string">&quot;</span>, <span class="ruby-value">uplevel</span><span class="ruby-value">:</span> <span class="ruby-value">1</span>)
   <span class="ruby-identifier">formatter</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">indent</span> <span class="ruby-operator">&gt;</span> -<span class="ruby-value">1</span>
       <span class="ruby-keyword">if</span> <span class="ruby-identifier">transitive</span>
-        <span class="ruby-identifier">require_relative</span> <span class="ruby-string">&quot;</span><span class="ruby-string">formatters/transitive</span><span class="ruby-string">&quot;</span>
         <span class="ruby-constant">REXML</span><span class="ruby-operator">::</span><span class="ruby-constant">Formatters</span><span class="ruby-operator">::</span><span class="ruby-constant">Transitive</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">indent</span>, <span class="ruby-identifier">ie_hack</span> )
       <span class="ruby-keyword">else</span>
         <span class="ruby-constant">REXML</span><span class="ruby-operator">::</span><span class="ruby-constant">Formatters</span><span class="ruby-operator">::</span><span class="ruby-constant">Pretty</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">indent</span>, <span class="ruby-identifier">ie_hack</span> )
@@ -4230,7 +4229,7 @@
 
 
           <div class="method-source-code" id="method-i-xpath-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1190</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/element.rb, line 1191</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">xpath</span>
   <span class="ruby-identifier">path_elements</span> = []
   <span class="ruby-identifier">cur</span> = <span class="ruby-keyword">self</span>

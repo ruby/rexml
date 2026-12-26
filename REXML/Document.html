@@ -813,7 +813,7 @@
 
 
           <div class="method-source-code" id="method-c-entity_expansion_limit-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 417</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 416</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Document</span><span class="ruby-operator">::</span><span class="ruby-identifier">entity_expansion_limit</span>
   <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_limit</span>
 <span class="ruby-keyword">end</span></pre>
@@ -864,7 +864,7 @@
 
 
           <div class="method-source-code" id="method-c-entity_expansion_limit-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 410</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 409</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Document</span><span class="ruby-operator">::</span><span class="ruby-identifier">entity_expansion_limit=</span>( <span class="ruby-identifier">val</span> )
   <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_limit</span> = <span class="ruby-identifier">val</span>
 <span class="ruby-keyword">end</span></pre>
@@ -915,7 +915,7 @@
 
 
           <div class="method-source-code" id="method-c-entity_expansion_text_limit-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 431</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 430</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Document</span><span class="ruby-operator">::</span><span class="ruby-identifier">entity_expansion_text_limit</span>
   <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_text_limit</span>
 <span class="ruby-keyword">end</span></pre>
@@ -966,7 +966,7 @@
 
 
           <div class="method-source-code" id="method-c-entity_expansion_text_limit-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 424</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 423</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Document</span><span class="ruby-operator">::</span><span class="ruby-identifier">entity_expansion_text_limit=</span>( <span class="ruby-identifier">val</span> )
   <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_text_limit</span> = <span class="ruby-identifier">val</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1144,7 +1144,7 @@
 
 
           <div class="method-source-code" id="method-c-parse_stream-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 403</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 402</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Document</span><span class="ruby-operator">::</span><span class="ruby-identifier">parse_stream</span>( <span class="ruby-identifier">source</span>, <span class="ruby-identifier">listener</span> )
   <span class="ruby-constant">Parsers</span><span class="ruby-operator">::</span><span class="ruby-constant">StreamParser</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">source</span>, <span class="ruby-identifier">listener</span> ).<span class="ruby-identifier">parse</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1538,7 +1538,7 @@
 
 
           <div class="method-source-code" id="method-i-document-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 446</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 445</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">document</span>
   <span class="ruby-keyword">self</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1786,7 +1786,7 @@
 
 
           <div class="method-source-code" id="method-i-record_entity_expansion-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 439</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/document.rb, line 438</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">record_entity_expansion</span>
   <span class="ruby-ivar">@entity_expansion_count</span> += <span class="ruby-value">1</span>
   <span class="ruby-keyword">if</span> <span class="ruby-ivar">@entity_expansion_count</span> <span class="ruby-operator">&gt;</span> <span class="ruby-ivar">@entity_expansion_limit</span>
@@ -2050,7 +2050,6 @@
   <span class="ruby-keyword">end</span>
   <span class="ruby-identifier">formatter</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">indent</span> <span class="ruby-operator">&gt;</span> -<span class="ruby-value">1</span>
       <span class="ruby-keyword">if</span> <span class="ruby-identifier">transitive</span>
-        <span class="ruby-identifier">require_relative</span> <span class="ruby-string">&quot;</span><span class="ruby-string">formatters/transitive</span><span class="ruby-string">&quot;</span>
         <span class="ruby-constant">REXML</span><span class="ruby-operator">::</span><span class="ruby-constant">Formatters</span><span class="ruby-operator">::</span><span class="ruby-constant">Transitive</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">indent</span>, <span class="ruby-identifier">ie_hack</span> )
       <span class="ruby-keyword">else</span>
         <span class="ruby-constant">REXML</span><span class="ruby-operator">::</span><span class="ruby-constant">Formatters</span><span class="ruby-operator">::</span><span class="ruby-constant">Pretty</span>.<span class="ruby-identifier">new</span>( <span class="ruby-identifier">indent</span>, <span class="ruby-identifier">ie_hack</span> )
