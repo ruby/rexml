@@ -172,6 +172,17 @@ module REXMLTests
       assert_equal 2, d.elements.to_a('//*[local_name() = "b"]').size
     end
 
+    def test_name_processing_instruction
+      doc = REXML::Document.new("<root><?target content?></root>")
+      assert_equal("target", REXML::XPath.first(doc, "name(//processing-instruction())"))
+      assert_equal("target", REXML::XPath.first(doc, "local-name(//processing-instruction())"))
+      assert_equal("", REXML::XPath.first(doc, "namespace-uri(//processing-instruction())"))
+      assert_equal([doc.root.children.first],
+                   REXML::XPath.match(doc, "//processing-instruction()[name() = 'target']"))
+      assert_equal([doc.root.children.first],
+                   REXML::XPath.match(doc, "//processing-instruction()[local-name() = 'target']"))
+    end
+
     def test_substring2
       doc = Document.new('<test string="12345" />')
       assert_equal(1,doc.elements.to_a("//test[substring(@string,2)='2345']").size)
