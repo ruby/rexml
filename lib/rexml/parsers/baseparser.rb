@@ -107,7 +107,7 @@ module REXML
       NOTATIONTYPE = "NOTATION\\s+\\(\\s*#{NAME}(?:\\s*\\|\\s*#{NAME})*\\s*\\)"
       ENUMERATEDTYPE = "(?:(?:#{NOTATIONTYPE})|(?:#{ENUMERATION}))"
       ATTTYPE = "(CDATA|ID|IDREF|IDREFS|ENTITY|ENTITIES|NMTOKEN|NMTOKENS|#{ENUMERATEDTYPE})"
-      ATTVALUE = "(?:\"((?:[^<&\"]|#{REFERENCE})*)\")|(?:'((?:[^<&']|#{REFERENCE})*)')"
+      ATTVALUE = "(?:\"((?:[^<&\"]|#{REFERENCE})*)\"|'((?:[^<&']|#{REFERENCE})*)')"
       DEFAULTDECL = "(#REQUIRED|#IMPLIED|(?:(#FIXED\\s+)?#{ATTVALUE}))"
       ATTDEF = "\\s+#{NAME}\\s+#{ATTTYPE}\\s+#{DEFAULTDECL}"
       ATTDEF_RE = /#{ATTDEF}/
@@ -386,14 +386,11 @@ module REXML
               pairs = {}
               values = md[0].strip.scan( ATTDEF_RE )
               values.each do |attdef|
-                unless attdef[3] == "#IMPLIED"
-                  attdef.compact!
-                  val = attdef[3]
-                  val = attdef[4] if val == "#FIXED "
-                  pairs[attdef[0]] = val
-                  if attdef[0] =~ /^xmlns:(.*)/
-                    @namespaces[$1] = val
-                  end
+                # ATTVALUE captures "..." and '...' in different groups.
+                val = attdef[6] || attdef[8]
+                pairs[attdef[0]] = val
+                if attdef[0] =~ /^xmlns:(.*)/
+                  @namespaces[$1] = val
                 end
               end
               return [ :attlistdecl, element, pairs, contents ]
