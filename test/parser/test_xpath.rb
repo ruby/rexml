@@ -301,6 +301,47 @@ module REXMLTests
       end
     end
 
+    def test_processing_instruction
+      parser = REXML::Parsers::XPathParser.new
+      assert_equal([:child, :processing_instruction, nil],
+                   parser.parse("processing-instruction()"))
+      assert_equal([:child, :processing_instruction, nil],
+                   parser.parse("processing-instruction( \n )"))
+      assert_equal([:child, :processing_instruction, "foo"],
+                   parser.parse("processing-instruction('foo')"))
+      assert_equal([:child, :processing_instruction, "foo"],
+                   parser.parse('processing-instruction("foo")'))
+      assert_equal([:child, :processing_instruction, "foo"],
+                   parser.parse("processing-instruction( \n\"foo\"\n )"))
+      assert_equal([:child, :processing_instruction, ""],
+                   parser.parse("processing-instruction('')"))
+      assert_equal([:child, :processing_instruction, ""],
+                   parser.parse('processing-instruction("")'))
+      assert_equal([:child, :processing_instruction, "a'b"],
+                   parser.parse(%q{processing-instruction("a'b")}))
+      assert_equal([:child, :processing_instruction, 'a"b'],
+                   parser.parse(%q{processing-instruction('a"b')}))
+    end
+
+    def test_processing_instruction_invalid
+      parser = REXML::Parsers::XPathParser.new
+      [
+        "processing-instruction(",
+        "processing-instruction(   ",
+        "processing-instruction(foo)",
+        "processing-instruction(123)",
+        'processing-instruction("foo)',
+        "processing-instruction('foo)",
+        'processing-instruction("foo"',
+        'processing-instruction("foo" "bar")',
+        'processing-instruction("foo", "bar")',
+      ].each do |xpath|
+        assert_raise(REXML::ParseException, xpath) do
+          parser.parse(xpath)
+        end
+      end
+    end
+
     def test_mult_asterisk_without_surrounding_spaces
       parser = REXML::Parsers::XPathParser.new
       assert_equal(parser.parse("1 * 2 * 3"), parser.parse("1*2*3"))
