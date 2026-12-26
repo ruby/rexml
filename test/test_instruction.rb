@@ -8,5 +8,11 @@ module REXMLTests
                    "REXML::Instruction: <nil>",
                    error.message)
     end
+
+    def test_content_frozen
+      content = " href='style.xsl' ".freeze
+      instruction = REXML::Instruction.new("xml-stylesheet", content)
+      assert_equal("href='style.xsl'", instruction.content)
+    end
   end
 end
