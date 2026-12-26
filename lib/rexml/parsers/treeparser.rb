@@ -66,7 +66,7 @@ module REXML
               n = ElementDecl.new( event[1] )
               @build_context.add(n)
             when :entitydecl
-              entities[ event[1] ] = event[2] unless event[2] =~ /PUBLIC|SYSTEM/
+              entities[ event[1] ] = event[2] unless Entity.external_declaration?(event)
               @build_context.add(Entity.new(event))
             when :notationdecl
               n = NotationDecl.new( *event[1..-1] )
