@@ -51,6 +51,13 @@ prelude: |
               '</root>'
   doc_items = REXML::Document.new(xml_items)
 
+  # Deep nesting: keying a node on its index under each of its ancestors
+  # costs every node its own depth.
+  #
+  # DEPTH stays small because 3.2.6 is cubic here.
+  DEPTH = 200
+  doc_deep = REXML::Document.new('<a>' * DEPTH + '</a>' * DEPTH)
+
 benchmark:
   "//leaf (hits scattered among a wide parent)": |
     REXML::XPath.match(doc_wide, "//leaf")
@@ -58,3 +65,5 @@ benchmark:
     REXML::XPath.match(doc_items, "//item[string(a) = 'v3']")
   "XPath.match(item, '*') on children of a wide parent": |
     doc_items.root.each_element {|item| REXML::XPath.match(item, "*") }
+  "//a (deeply nested)": |
+    REXML::XPath.match(doc_deep, "//a")
