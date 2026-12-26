@@ -924,7 +924,8 @@ module REXML
 
     # Scanner for descendant axis
     def descendant(nodeset, tester, selector, include_self: false)
-      nodeset = nodeset.select {|node| node.respond_to?(:children) }
+      # A node without children, such as an attribute or a text, still has itself.
+      nodeset = nodeset.select {|node| node.respond_to?(:children) } unless include_self
       targets = Set.new.compare_by_identity.replace(nodeset)
       descendant_anchor_roots(nodeset).flat_map do |root|
         descendant_positional_scan(root, targets, tester, selector, include_self)
