@@ -210,6 +210,19 @@ module REXML
       element._namespace_lookup_internal(prefix, @element_namespaces_cache, @attlist_mappings, default_empty: default_empty)
     end
 
+    # Returns the root of the tree that contains the node, which may be an
+    # attribute or a leaf such as a text.
+    def root_node(node)
+      if node.node_type == :attribute
+        return node if node.element.nil?
+        node = node.element
+      end
+      while (parent = node.parent)
+        node = parent
+      end
+      node
+    end
+
     # Expr takes a stack of path elements and a set of nodes (either a Parent
     # or an Array and returns an Array of matching nodes
     def expr( path_stack, nodeset, context=nil )
@@ -224,7 +237,7 @@ module REXML
         op = path_stack.shift
         case op
         when :document
-          nodeset = [nodeset.first.root_node]
+          nodeset = [root_node(nodeset.first)]
         when :self
           nodeset = step(path_stack) do
             [:iterate_nodesets, nodeset.map {|node| [node] }]
