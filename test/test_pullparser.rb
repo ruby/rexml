@@ -38,6 +38,21 @@ module REXMLTests
       }
     end
 
+    def test_internal_entity_value_containing_external_id_keyword
+      source = <<~XML
+        <!DOCTYPE a [
+        <!ENTITY public "my PUBLIC key">
+        ]><a>&public;</a>
+      XML
+      parser = REXML::Parsers::PullParser.new(source)
+      texts = []
+      while parser.has_next?
+        event = parser.pull
+        texts << event[1] if event.text?
+      end
+      assert_equal(["my PUBLIC key"], texts)
+    end
+
     def test_entity_replacement
       source = '<!DOCTYPE foo [
       <!ENTITY la "1234">

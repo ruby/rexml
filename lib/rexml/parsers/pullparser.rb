@@ -82,7 +82,7 @@ module REXML
         case event[0]
         when :entitydecl
           @entities[ event[1] ] =
-            event[2] unless event[2] =~ /PUBLIC|SYSTEM/
+            event[2] unless Entity.external_declaration?(event)
         when :text
           unnormalized = @parser.unnormalize( event[1], @entities )
           event << unnormalized
