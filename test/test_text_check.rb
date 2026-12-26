@@ -48,6 +48,10 @@ module REXMLTests
       def test_normal_string
         assert_check("foo")
       end
+
+      def test_multiple_references_with_non_ascii
+        assert_check("\u3042 &amp; \u3044 &lt; \u3046 &#65; \u3048 &#x42;")
+      end
     end
 
     class TestInvalid < self
@@ -115,6 +119,14 @@ module REXMLTests
       def test_entity_name_new_line
         # U+0026 AMPERSAND
         assert_check_failed("&\namp\nx;", "&")
+      end
+
+      def test_lt_after_valid_reference
+        assert_check_failed("\u3042 &amp; < \u3044", "<")
+      end
+
+      def test_amp_after_valid_reference
+        assert_check_failed("\u3042 &amp; & \u3044", "&")
       end
     end
   end

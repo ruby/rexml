@@ -11,6 +11,11 @@ module REXML
     # back while you still can!
     class XPathParser # :nodoc:
       include XMLTokens
+
+      # Use String#start_with? instead of Regexp#=~ to match the head of the
+      # rest of an expression. Regexp#=~ may scan the whole string for a
+      # required character such as "+" even when the pattern starts with \A.
+
       LITERAL    = /\A'([^']*)'|\A"([^"]*)"/u
 
       def namespaces=( namespaces )
@@ -304,7 +309,7 @@ module REXML
               parsed_not_abberviated << :attribute
               path = path[1..-1]
               # Goto Nodetest
-            elsif path =~ AXIS
+            elsif path.start_with?(AXIS)
               parsed_not_abberviated << $1.tr('-','_').intern
               path = $'
               # Goto Nodetest
@@ -356,26 +361,26 @@ module REXML
       def NodeTest path, parsed
         original_path = path
         path = path.lstrip
-        case path
-        when PREFIX_WILDCARD
+        case
+        when path.start_with?(PREFIX_WILDCARD)
           prefix = nil
           name = $1
           path = $'
           parsed << :qname
           parsed << prefix
           parsed << name
-        when /\A\*/
-          path = $'
+        when path.start_with?("*")
+          path = path[1..-1]
           parsed << :any
-        when NODE_TYPE
+        when path.start_with?(NODE_TYPE)
           type = $1
           path = $'
           parsed << type.tr('-', '_').intern
-        when PI
+        when path.start_with?(PI)
           path = $'.lstrip
           literal = nil
           unless path.start_with?(')')
-            path =~ LITERAL
+            path.start_with?(LITERAL)
             literal = $1
             path = $'.lstrip
             raise ParseException.new("Missing ')' after processing instruction") if path[0] != ?)
@@ -383,12 +388,12 @@ module REXML
           path = path[1..-1]
           parsed << :processing_instruction
           parsed << (literal || '')
-        when LOCAL_NAME_WILDCARD
+        when path.start_with?(LOCAL_NAME_WILDCARD)
           prefix = $1
           path = $'
           parsed << :namespace
           parsed << prefix
-        when QNAME
+        when path.start_with?(QNAME)
           prefix = $1
           name = $2
           path = $'
@@ -433,7 +438,7 @@ module REXML
         n = []
         rest = AndExpr( path, n )
         if rest != path
-          while rest =~ /\A\s+(or)\s+/
+          while rest.start_with?(/\s+(or)\s+/)
             n = [ :or, n, [] ]
             rest = AndExpr( $', n[-1] )
           end
@@ -452,7 +457,7 @@ module REXML
         n = []
         rest = EqualityExpr( path, n )
         if rest != path
-          while rest =~ /\A\s+(and)\s+/
+          while rest.start_with?(/\s+(and)\s+/)
             n = [ :and, n, [] ]
             rest = EqualityExpr( $', n[-1] )
           end
@@ -471,7 +476,7 @@ module REXML
         n = []
         rest = RelationalExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*(!?=)\s*/
+          while rest.start_with?(/\s*(!?=)\s*/)
             if $1[0] == ?!
               n = [ :neq, n, [] ]
             else
@@ -494,7 +499,7 @@ module REXML
         n = []
         rest = AdditiveExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*([<>]=?)\s*/
+          while rest.start_with?(/\s*([<>]=?)\s*/)
             if $1[0] == ?<
               sym = "lt"
             else
@@ -519,7 +524,7 @@ module REXML
         n = []
         rest = MultiplicativeExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*(\+|-)\s*/
+          while rest.start_with?(/\s*(\+|-)\s*/)
             if $1[0] == ?+
               n = [ :plus, n, [] ]
             else
@@ -542,7 +547,7 @@ module REXML
         n = []
         rest = UnaryExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*(\*|\s(?:div|mod)\s)\s*/
+          while rest.start_with?(/\s*(\*|\s(?:div|mod)\s)\s*/)
             if $1[0] == ?*
               n = [ :mult, n, [] ]
             elsif $1.include?( "div" )
@@ -584,7 +589,7 @@ module REXML
         n = []
         rest = PathExpr( path, n )
         if rest != path
-          while rest =~ /\A\s*(\|)\s*/
+          while rest.start_with?(/\s*(\|)\s*/)
             n = [ :union, n, [] ]
             rest = PathExpr( $', n[-1] )
           end
@@ -608,7 +613,7 @@ module REXML
           rest = LocationPath(rest, n)
           return original_path if rest == path
         else
-          if /\A\s*\//.match?(rest)
+          if rest.start_with?(/\s*\//)
             rest = rest.lstrip
             if rest.start_with?('//')
               n << :descendant_or_self
@@ -645,14 +650,14 @@ module REXML
       NUMBER              = /\A(\d*\.?\d+)/
       NT        = /^comment|text|processing-instruction|node$/
       def PrimaryExpr path, parsed
-        case path
-        when VARIABLE_REFERENCE
+        case
+        when path.start_with?(VARIABLE_REFERENCE)
           varname = $1
           path = $'
           parsed << :variable
           parsed << varname
           #arry << @variables[ varname ]
-        when /\A(\w[-\w]*)(?:\()/
+        when path.start_with?(/(\w[-\w]*)(?:\()/)
           fname = $1
           tmp = $'
           return path if fname =~ NT
@@ -660,17 +665,17 @@ module REXML
           parsed << :function
           parsed << fname
           path = FunctionCall(path, parsed)
-        when NUMBER
+        when path.start_with?(NUMBER)
           varname = $1.nil? ? $2 : $1
           path = $'
           parsed << :literal
           parsed << (varname.include?('.') ? varname.to_f : varname.to_i)
-        when LITERAL
+        when path.start_with?(LITERAL)
           varname = $1.nil? ? $2 : $1
           path = $'
           parsed << :literal
           parsed << varname
-        when /\A\(/                                               #/
+        when path.start_with?("(")
           path, contents = get_group(path)
           contents = contents[1..-2]
           n = []

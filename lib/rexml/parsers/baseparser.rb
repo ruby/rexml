@@ -156,12 +156,6 @@ module REXML
         ENTITYDECL_PATTERN = /(?:#{GEDECL_PATTERN})|(?:#{PEDECL_PATTERN})/um
         CARRIAGE_RETURN_NEWLINE_PATTERN = /\r\n?/
         CHARACTER_REFERENCES = /&#((?:\d+)|(?:x[a-fA-F0-9]+));/
-        DEFAULT_ENTITIES_PATTERNS = {}
-        default_entities = ['gt', 'lt', 'quot', 'apos', 'amp']
-        default_entities.each do |term|
-          DEFAULT_ENTITIES_PATTERNS[term] = /&#{term};/
-        end
-        DEFAULT_ENTITIES_PATTERNS.freeze
         XML_PREFIXED_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
         EXTERNAL_ID_PUBLIC_PATTERN = /\s+#{PUBIDLITERAL}\s+#{SYSTEMLITERAL}/um
         EXTERNAL_ID_SYSTEM_PATTERN  = /\s+#{SYSTEMLITERAL}/um
@@ -527,6 +521,9 @@ module REXML
               end
               return pull_event if @have_root
             end
+            if text.include?("]]>")
+              raise ParseException.new("Malformed XML: Unescaped ']]>' in text content", @source)
+            end
             return [ :text, text ]
           end
         rescue REXML::UndefinedNamespaceException
@@ -603,13 +600,22 @@ module REXML
             entity_expansion_count_before = @entity_expansion_count
             entity_value = entity( entity_reference, entities, expanding: expanding )
             if entity_value
+              entity_expansion_count_delta =
+                @entity_expansion_count - entity_expansion_count_before
               if n > 1
-                entity_expansion_count_delta =
-                  @entity_expansion_count - entity_expansion_count_before
                 record_entity_expansion(entity_expansion_count_delta * (n - 1))
               end
-              re = Private::DEFAULT_ENTITIES_PATTERNS[entity_reference] || /&#{entity_reference};/
-              rv.gsub!( re, entity_value )
+              pattern = "&#{entity_reference};"
+              expanded_size = rv.bytesize
+              delta = entity_value.bytesize - pattern.bytesize
+              rv.gsub!( pattern ) do
+                record_entity_expansion(entity_expansion_count_delta) if (n -= 1) < 0
+                expanded_size += delta
+                if delta > 0 && expanded_size > @entity_expansion_text_limit
+                  raise "entity expansion has grown too large"
+                end
+                entity_value
+              end
               if rv.bytesize > @entity_expansion_text_limit
                 raise "entity expansion has grown too large"
               end
@@ -618,7 +624,7 @@ module REXML
               rv.gsub!( er[0], er[2] ) if er
             end
           end
-          rv.gsub!( Private::DEFAULT_ENTITIES_PATTERNS['amp'], '&' )
+          rv.gsub!( '&amp;', '&' )
         end
         rv
       end
@@ -766,7 +772,11 @@ module REXML
         unless @source.match?("version", true)
           raise ParseException.new("Malformed XML: XML declaration misses version", @source)
         end
-        @version = parse_attribute_value_with_equal("xml")
+        version = parse_attribute_value_with_equal("xml")
+        unless /\A1\.[0-9]+\z/.match?(version)
+          raise ParseException.new("Malformed XML: Invalid XML declaration version: <#{version}>", @source)
+        end
+        @version = version
         unless @source.skip_spaces
           unless @source.match?("?>", true)
             raise ParseException.new("Malformed XML: Unclosed XML declaration", @source)
@@ -856,6 +866,7 @@ module REXML
         attributes = {}
         expanded_names = {}
         closed = false
+        need_whitespace = false
         while true
           if @source.match?(">", true)
             return attributes, closed
@@ -864,10 +875,15 @@ module REXML
             return attributes, closed
           elsif match = @source.match(QNAME, true)
             name = match[1]
+            if need_whitespace
+              @source.position -= name.bytesize
+              message = "Missing whitespace before attribute: <#{name}>"
+              raise REXML::ParseException.new(message, @source)
+            end
             prefix = match[2]
             local_part = match[3]
             value = parse_attribute_value_with_equal(name)
-            @source.skip_spaces
+            need_whitespace = !@source.skip_spaces
             if prefix == "xmlns"
               if local_part == "xml"
                 if value != Private::XML_PREFIXED_NAMESPACE

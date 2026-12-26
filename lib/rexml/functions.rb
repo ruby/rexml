@@ -80,26 +80,41 @@ module REXML
       []
     end
 
+    # The expanded-name of a processing instruction has the target as
+    # the local part and a null namespace URI.
     def local_name(node_set=nil)
-      target_named_node(node_set)&.local_name || ""
+      node = target_node(node_set)
+      if node&.node_type == :processing_instruction
+        node.target
+      else
+        named_node(node)&.local_name || ""
+      end
     end
 
     def namespace_uri( node_set=nil )
-      target_named_node(node_set)&.namespace || ""
+      named_node(target_node(node_set))&.namespace || ""
     end
 
     def name( node_set=nil )
-      target_named_node(node_set)&.expanded_name || ""
+      node = target_node(node_set)
+      if node&.node_type == :processing_instruction
+        node.target
+      else
+        named_node(node)&.expanded_name || ""
+      end
     end
 
     # Helper method.
-    def target_named_node(node_set = nil)
-      node =
-        if node_set.nil?
-          @context[:node]
-        else
-          XPathParser.sort(require_node_set(node_set), @node_indexes).first
-        end
+    def target_node(node_set = nil)
+      if node_set.nil?
+        @context[:node]
+      else
+        XPathParser.sort(require_node_set(node_set), @node_indexes).first
+      end
+    end
+
+    # Helper method.
+    def named_node(node)
       node if node.respond_to?(:namespace)
     end
 
@@ -141,7 +156,7 @@ module REXML
     def string( object=@context[:node] )
       if object.respond_to?(:node_type)
         case object.node_type
-        when :attribute
+        when :attribute, :text
           object.value
         when :element
           string_value(object)
@@ -192,7 +207,7 @@ module REXML
       rv = ""
       o.children.each { |e|
         if e.node_type == :text
-          rv << e.to_s
+          rv << e.value
         elsif e.node_type == :element
           rv << string_value( e )
         end
@@ -355,6 +370,7 @@ module REXML
     def lang( language )
       lang = false
       node = @context[:node]
+      node = node.element if node&.node_type == :attribute
       attr = nil
       until node.nil?
         if node.node_type == :element

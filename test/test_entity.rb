@@ -371,5 +371,28 @@ XML
                                    raw,
                                    entity_filter).to_s)
     end
+
+    def test_base_parser_unnormalize
+      parser = REXML::Parsers::BaseParser.new("")
+      assert_equal("x&axb;", parser.unnormalize("&a.b;&axb;", {"a.b" => "x"}))
+      assert_equal('prefix\`', parser.unnormalize("prefix&a;", {"a" => '\`'}))
+    end
+
+    def test_base_parser_unnormalize_limits
+      entities = {"a" => "&#38;b;&#38;b;", "b" => "xxxxx"}
+
+      parser = REXML::Parsers::BaseParser.new("")
+      parser.entity_expansion_limit = 3
+      assert_raise(RuntimeError.new("number of entity expansions exceeded, processing aborted.")) do
+        parser.unnormalize("&a;&b;", entities)
+      end
+
+      parser = REXML::Parsers::BaseParser.new("")
+      parser.entity_expansion_text_limit = 12
+      assert_raise(RuntimeError.new("entity expansion has grown too large")) do
+        parser.unnormalize("&a;&b;", entities)
+      end
+      assert_equal(3, parser.entity_expansion_count)
+    end
   end
 end
