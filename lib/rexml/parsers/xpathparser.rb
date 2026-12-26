@@ -648,7 +648,7 @@ module REXML
       #| FunctionCall
       VARIABLE_REFERENCE  = /\A\$(#{NAME_STR})/u
       NUMBER              = /\A(\d*\.?\d+)/
-      NT        = /^comment|text|processing-instruction|node$/
+      NT        = /\A(?:comment|text|processing-instruction|node)\z/
       def PrimaryExpr path, parsed
         case
         when path.start_with?(VARIABLE_REFERENCE)
@@ -657,7 +657,8 @@ module REXML
           parsed << :variable
           parsed << varname
           #arry << @variables[ varname ]
-        when path.start_with?(/(\w[-\w]*)(?:\()/)
+        # A name may contain "-", but "5-floor(3)" is a subtraction.
+        when path.start_with?(/(#{NAME_STR}|\d[.\d]*(?:#{NCNAME_STR})?)\s*\(/uo)
           fname = $1
           tmp = $'
           return path if fname =~ NT
