@@ -7,6 +7,31 @@ module REXMLTests
   class TestParseAttributeListDeclaration < Test::Unit::TestCase
     include Test::Unit::CoreAssertions
 
+    def parse(internal_subset)
+      REXML::Document.new("<!DOCTYPE root [#{internal_subset}]><root/>")
+    end
+
+    def test_default_value
+      assert_equal("value", parse('<!ATTLIST root a CDATA "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA 'value'>").root.attributes["a"])
+      assert_nil(parse("<!ATTLIST root a CDATA #IMPLIED>").root.attributes["a"])
+    end
+
+    def test_default_value_fixed
+      assert_equal("value", parse('<!ATTLIST root a CDATA #FIXED "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED 'value'>").root.attributes["a"])
+    end
+
+    def test_default_value_fixed_whitespace
+      assert_equal("value", parse('<!ATTLIST root a CDATA #FIXED  "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED\n'value'>").root.attributes["a"])
+    end
+
+    def test_default_value_notation
+      assert_equal("gif", parse('<!ATTLIST root a NOTATION (gif|png) "gif">').root.attributes["a"])
+      assert_nil(parse("<!ATTLIST root a NOTATION (gif|png) #IMPLIED>").root.attributes["a"])
+    end
+
     def test_linear_performance_space
       seq = [10000, 50000, 100000, 150000, 200000]
       assert_linear_performance(seq, rehearsal: 10) do |n|
