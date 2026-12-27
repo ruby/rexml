@@ -84,10 +84,7 @@ module REXML
         child1 = XPath.first( self, child1 )
         child1.parent.insert_before child1, child2
       else
-        ind = index(child1)
-        child2.parent.delete(child2) if child2.parent
-        @children[ind,0] = child2
-        child2.parent = self
+        insert_child_at(index(child1), child2)
       end
       self
     end
@@ -104,10 +101,7 @@ module REXML
         child1 = XPath.first( self, child1 )
         child1.parent.insert_after child1, child2
       else
-        ind = index(child1)+1
-        child2.parent.delete(child2) if child2.parent
-        @children[ind,0] = child2
-        child2.parent = self
+        insert_child_at(index(child1)+1, child2)
       end
       self
     end
@@ -159,6 +153,20 @@ module REXML
 
     def parent?
       true
+    end
+
+    private
+
+    def insert_child_at(index, child)
+      if child.parent
+        if child.parent.equal?(self)
+          # Deleting the child shifts the insertion point when it comes earlier.
+          index -= @children.first(index).count { |c| c.equal?(child) }
+        end
+        child.parent.delete(child)
+      end
+      @children[index, 0] = child
+      child.parent = self
     end
   end
 end
