@@ -7,30 +7,29 @@ module REXMLTests
   class TestParseAttributeListDeclaration < Test::Unit::TestCase
     include Test::Unit::CoreAssertions
 
-    private def default_value(attribute_definition)
-      xml = "<!DOCTYPE root [<!ATTLIST root #{attribute_definition}>]><root/>"
-      REXML::Document.new(xml).root.attributes["a"]
+    def parse(internal_subset)
+      REXML::Document.new("<!DOCTYPE root [#{internal_subset}]><root/>")
     end
 
     def test_default_value
-      assert_equal("value", default_value("a CDATA \"value\""))
-      assert_equal("value", default_value("a CDATA 'value'"))
-      assert_nil(default_value("a CDATA #IMPLIED"))
+      assert_equal("value", parse('<!ATTLIST root a CDATA "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA 'value'>").root.attributes["a"])
+      assert_nil(parse("<!ATTLIST root a CDATA #IMPLIED>").root.attributes["a"])
     end
 
     def test_default_value_fixed
-      assert_equal("value", default_value("a CDATA #FIXED \"value\""))
-      assert_equal("value", default_value("a CDATA #FIXED 'value'"))
+      assert_equal("value", parse('<!ATTLIST root a CDATA #FIXED "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED 'value'>").root.attributes["a"])
     end
 
-    def test_default_value_fixed_multiple_spaces
-      assert_equal("value", default_value("a CDATA #FIXED  \"value\""))
-      assert_equal("value", default_value("a CDATA #FIXED  'value'"))
+    def test_default_value_fixed_whitespace
+      assert_equal("value", parse('<!ATTLIST root a CDATA #FIXED  "value">').root.attributes["a"])
+      assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED\n'value'>").root.attributes["a"])
     end
 
     def test_default_value_notation
-      assert_equal("gif", default_value("a NOTATION (gif|png) \"gif\""))
-      assert_nil(default_value("a NOTATION (gif|png) #IMPLIED"))
+      assert_equal("gif", parse('<!ATTLIST root a NOTATION (gif|png) "gif">').root.attributes["a"])
+      assert_nil(parse("<!ATTLIST root a NOTATION (gif|png) #IMPLIED>").root.attributes["a"])
     end
 
     def test_linear_performance_space
