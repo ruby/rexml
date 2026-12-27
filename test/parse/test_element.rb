@@ -198,7 +198,8 @@ Last 80 unconsumed characters:
         </a>
       XML
       attributes = document.root.elements["c"].attributes
-      assert_equal(["1", "2"], [attributes["x:d"], attributes["y:d"]])
+      assert_equal("1", attributes["x:d"])
+      assert_equal("2", attributes["y:d"])
     end
 
     def test_combining_character_in_name
