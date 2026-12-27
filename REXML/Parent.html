@@ -1045,7 +1045,7 @@
 
 
           <div class="method-source-code" id="method-i-deep_clone-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 146</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 140</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">deep_clone</span>
   <span class="ruby-identifier">cl</span> = <span class="ruby-identifier">clone</span>()
   <span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span>
@@ -1394,7 +1394,7 @@
 
 
           <div class="method-source-code" id="method-i-index-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 123</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 117</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">index</span>( <span class="ruby-identifier">child</span> )
   <span class="ruby-ivar">@children</span>.<span class="ruby-identifier">index</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">c</span><span class="ruby-operator">|</span> <span class="ruby-identifier">c</span>.<span class="ruby-identifier">equal?</span>(<span class="ruby-identifier">child</span>) }
 <span class="ruby-keyword">end</span></pre>
@@ -1443,16 +1443,13 @@
 
 
           <div class="method-source-code" id="method-i-insert_after-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 102</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 99</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">insert_after</span>( <span class="ruby-identifier">child1</span>, <span class="ruby-identifier">child2</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">child1</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">String</span>
     <span class="ruby-identifier">child1</span> = <span class="ruby-constant">XPath</span>.<span class="ruby-identifier">first</span>( <span class="ruby-keyword">self</span>, <span class="ruby-identifier">child1</span> )
     <span class="ruby-identifier">child1</span>.<span class="ruby-identifier">parent</span>.<span class="ruby-identifier">insert_after</span> <span class="ruby-identifier">child1</span>, <span class="ruby-identifier">child2</span>
   <span class="ruby-keyword">else</span>
-    <span class="ruby-identifier">ind</span> = <span class="ruby-identifier">index</span>(<span class="ruby-identifier">child1</span>)<span class="ruby-operator">+</span><span class="ruby-value">1</span>
-    <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span>.<span class="ruby-identifier">delete</span>(<span class="ruby-identifier">child2</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span>
-    <span class="ruby-ivar">@children</span>[<span class="ruby-identifier">ind</span>,<span class="ruby-value">0</span>] = <span class="ruby-identifier">child2</span>
-    <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span> = <span class="ruby-keyword">self</span>
+    <span class="ruby-identifier">insert_child_at</span>(<span class="ruby-identifier">index</span>(<span class="ruby-identifier">child1</span>)<span class="ruby-operator">+</span><span class="ruby-value">1</span>, <span class="ruby-identifier">child2</span>)
   <span class="ruby-keyword">end</span>
   <span class="ruby-keyword">self</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1507,10 +1504,7 @@
     <span class="ruby-identifier">child1</span> = <span class="ruby-constant">XPath</span>.<span class="ruby-identifier">first</span>( <span class="ruby-keyword">self</span>, <span class="ruby-identifier">child1</span> )
     <span class="ruby-identifier">child1</span>.<span class="ruby-identifier">parent</span>.<span class="ruby-identifier">insert_before</span> <span class="ruby-identifier">child1</span>, <span class="ruby-identifier">child2</span>
   <span class="ruby-keyword">else</span>
-    <span class="ruby-identifier">ind</span> = <span class="ruby-identifier">index</span>(<span class="ruby-identifier">child1</span>)
-    <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span>.<span class="ruby-identifier">delete</span>(<span class="ruby-identifier">child2</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span>
-    <span class="ruby-ivar">@children</span>[<span class="ruby-identifier">ind</span>,<span class="ruby-value">0</span>] = <span class="ruby-identifier">child2</span>
-    <span class="ruby-identifier">child2</span>.<span class="ruby-identifier">parent</span> = <span class="ruby-keyword">self</span>
+    <span class="ruby-identifier">insert_child_at</span>(<span class="ruby-identifier">index</span>(<span class="ruby-identifier">child1</span>), <span class="ruby-identifier">child2</span>)
   <span class="ruby-keyword">end</span>
   <span class="ruby-keyword">self</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1599,7 +1593,7 @@
 
 
           <div class="method-source-code" id="method-i-parent-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 160</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 154</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">parent?</span>
   <span class="ruby-keyword">true</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1692,7 +1686,7 @@
 
 
           <div class="method-source-code" id="method-i-replace_child-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 138</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 132</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">replace_child</span>( <span class="ruby-identifier">to_replace</span>, <span class="ruby-identifier">replacement</span> )
   <span class="ruby-ivar">@children</span>.<span class="ruby-identifier">map!</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">c</span><span class="ruby-operator">|</span> <span class="ruby-identifier">c</span>.<span class="ruby-identifier">equal?</span>( <span class="ruby-identifier">to_replace</span> ) <span class="ruby-operator">?</span> <span class="ruby-identifier">replacement</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">c</span> }
   <span class="ruby-identifier">to_replace</span>.<span class="ruby-identifier">parent</span> = <span class="ruby-keyword">nil</span>
@@ -1743,7 +1737,7 @@
 
 
           <div class="method-source-code" id="method-i-size-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 128</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 122</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">size</span>
   <span class="ruby-ivar">@children</span>.<span class="ruby-identifier">size</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1796,7 +1790,7 @@
 
 
           <div class="method-source-code" id="method-i-to_a-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 115</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parent.rb, line 109</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">to_a</span>
   <span class="ruby-ivar">@children</span>.<span class="ruby-identifier">dup</span>
 <span class="ruby-keyword">end</span></pre>
