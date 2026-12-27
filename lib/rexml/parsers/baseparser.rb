@@ -918,6 +918,8 @@ module REXML
       #
       # See also: https://www.w3.org/TR/xml-names/#uniqAttrs
       def check_attribute_namespace_conflict(prefixed_names, tag_end)
+        return if prefixed_names.size < 2
+
         expanded_names = {}
         prefixed_names.each do |prefix, local_part|
           uri = @namespaces[prefix]

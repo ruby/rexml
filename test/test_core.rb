@@ -158,8 +158,9 @@ Last 80 unconsumed characters:
 <x n1:a="1" a="2" n2:a="3"
    xmlns:n1="http://www.w3.org/1" xmlns:n2="http://www.w3.org/2"/>
       XML
-      assert_equal(["1", "2", "3"],
-                   ["n1:a", "a", "n2:a"].collect {|name| root.attributes[name]})
+      assert_equal("1", root.attributes["n1:a"])
+      assert_equal("2", root.attributes["a"])
+      assert_equal("3", root.attributes["n2:a"])
     end
 
     def test_attribute_namespace_conflict_declared_after_attribute
