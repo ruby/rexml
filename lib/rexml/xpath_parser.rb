@@ -255,7 +255,9 @@ module REXML
               next unless node.node_type == :element
               attributes = node.attributes
               next if attributes.empty?
-              attributes.each_attribute.to_a
+              # XPath 1.0 has no attribute nodes for namespace declarations:
+              # https://www.w3.org/TR/1999/REC-xpath-19991116/#attribute-nodes
+              attributes.each_attribute.reject(&:namespace_declaration?)
             end.compact
             [:iterate_nodesets, nodesets]
           end
