@@ -43,14 +43,14 @@ module REXMLTests
         XML
       end
 
-      data("attribute", "/root/@a")
-      data("comment", "/root/comment()")
-      data("processing instruction", "/root/processing-instruction()")
-      data("text", "/root/text()")
-      def test_context(xpath)
-        node = REXML::XPath.first(@document, xpath)
-        assert_equal([@document.root.elements["child"]],
-                     REXML::XPath.match(node, "/root/child"))
+      def test_context
+        root = @document.root
+        attribute = root.attributes.get_attribute("a")
+        comment, instruction, text, child = root.children
+        assert_equal([child], REXML::XPath.match(attribute, "/root/child"))
+        assert_equal([child], REXML::XPath.match(comment, "/root/child"))
+        assert_equal([child], REXML::XPath.match(instruction, "/root/child"))
+        assert_equal([child], REXML::XPath.match(text, "/root/child"))
       end
 
       def test_predicate
