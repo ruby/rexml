@@ -356,6 +356,18 @@ EOX
         end
       end
 
+      def test_add_doctype_after_xml_declaration
+        doc = REXML::Document.new("<?xml version='1.0' encoding='ISO-8859-1'?><root/>")
+        doc.add(REXML::DocType.new("root"))
+        assert_equal("<?xml version='1.0' encoding='ISO-8859-1'?><!DOCTYPE root><root/>", doc.to_s)
+      end
+
+      def test_add_doctype_with_trailing_comment
+        doc = REXML::Document.new("<root/><!--after-->")
+        doc << REXML::DocType.new("root")
+        assert_equal("<!DOCTYPE root><root/><!--after-->", doc.to_s)
+      end
+
       def test_add_doctype_allowed
         doc = REXML::Document.new("<root/>")
         assert_nothing_raised do
