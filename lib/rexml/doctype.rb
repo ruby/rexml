@@ -194,7 +194,10 @@ module REXML
       super(child)
       @entities = DEFAULT_ENTITIES.dup if @entities == DEFAULT_ENTITIES
       @entities[ child.name ] = child if child.kind_of? Entity
+      child
     end
+    alias :push :add
+    alias :<< :add
 
     # This method retrieves the public identifier identifying the document's
     # DTD.
