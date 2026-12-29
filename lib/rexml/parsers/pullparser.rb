@@ -159,7 +159,9 @@ module REXML
         @contents[0] == :start_doctype
       end
 
-      # Content: [ String text ]
+      # Content: [ String element_name, Hash attributes, String raw_content ]
+      # +attributes+ maps each attribute name to its default value, or to nil
+      # when it has none.
       def attlistdecl?
         @contents[0] == :attlistdecl
       end
@@ -169,18 +171,20 @@ module REXML
         @contents[0] == :elementdecl
       end
 
-      # Due to the wonders of DTDs, an entity declaration can be just about
-      # anything.  There's no way to normalize it; you'll have to interpret the
-      # content yourself.  However, the following is true:
-      #
-      # * If the entity declaration is an internal entity:
-      #   [ String name, String value ]
-      # Content: [ String text ]
+      # Content, one of:
+      # * an internal entity: [ String name, String value ]
+      # * an external entity: [ String name, <tt>"SYSTEM"</tt>, String href ]
+      #   or [ String name, <tt>"PUBLIC"</tt>, String pubid, String href ],
+      #   with the notation name added at the end for an unparsed (NDATA)
+      #   entity
+      # A parameter entity's content ends with <tt>"%"</tt>.
       def entitydecl?
         @contents[0] == :entitydecl
       end
 
-      # Content: [ String text ]
+      # Content: [ String name, String pub_sys, String pubid, String href ]
+      # +pub_sys+ is <tt>"SYSTEM"</tt> or <tt>"PUBLIC"</tt>; +pubid+ or +href+
+      # is nil when the declaration has none.
       def notationdecl?
         @contents[0] == :notationdecl
       end

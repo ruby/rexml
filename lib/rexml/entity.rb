@@ -24,15 +24,22 @@ module REXML
 
     attr_reader :name, :external, :ref, :ndata, :pubid, :value
 
-    # Create a new entity.  Simple entities can be constructed by passing a
-    # name, value to the constructor; this creates a generic, plain entity
-    # reference. For anything more complicated, you have to pass a Source to
-    # the constructor with the entity definition, or use the accessor methods.
-    # +WARNING+: There is no validation of entity state except when the entity
-    # is read from a stream.  If you start poking around with the accessors,
-    # you can easily create a non-conformant Entity.
+    # Creates an entity from a name (+stream+) and a +value+, or from an
+    # +:entitydecl+ event (+stream+) that REXML::Parsers::BaseParser produced.
+    #
+    # A name and a value give an internal general entity, or a parameter
+    # entity when +reference+ is true:
     #
     #  e = Entity.new( 'amp', '&' )
+    #
+    # The constructor treats a trailing <tt>"%"</tt> in an event as the
+    # parameter entity marker, removes it from the array, and ignores
+    # +reference+.
+    #
+    # +parent+, if given, is the node to add the entity to.
+    #
+    # The constructor does not check its arguments, so the output of #to_s
+    # may not be well-formed XML.
     def initialize stream, value=nil, parent=nil, reference=false
       super(parent)
       @ndata = @pubid = @value = @external = nil
@@ -87,8 +94,6 @@ module REXML
       expanding.delete(@name)
       result
     end
-
-    #once :unnormalized
 
     # Returns the value of this entity unprocessed -- raw.  This is the
     # normalized value; that is, with all %ent; and &ent; entities intact

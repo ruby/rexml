@@ -356,25 +356,26 @@ module REXML
                 ref = true
                 match.delete_at 1
               end
-              # Now we have to sort out what kind of entity reference this is
+              # Now we have to sort out what kind of entity declaration this is
               if match[2] == 'SYSTEM'
-                # External reference
-                match[3] = match[3][1..-2] # PUBID
+                # External entity
+                match[3] = match[3][1..-2] # HREF
                 match.delete_at(4) if match.size > 4 # Chop out NDATA decl
-                # match is [ :entity, name, SYSTEM, pubid(, ndata)? ]
+                # match is [ :entitydecl, name, SYSTEM, href(, ndata)? ]
               elsif match[2] == 'PUBLIC'
-                # External reference
+                # External entity
                 match[3] = match[3][1..-2] # PUBID
                 match[4] = match[4][1..-2] # HREF
                 match.delete_at(5) if match.size > 5 # Chop out NDATA decl
-                # match is [ :entity, name, PUBLIC, pubid, href(, ndata)? ]
+                # match is [ :entitydecl, name, PUBLIC, pubid, href(, ndata)? ]
               elsif Private::PEREFERENCE_PATTERN.match?(match[2])
                 raise REXML::ParseException.new("Parameter entity references forbidden in internal subset: #{match[2]}", @source)
               else
                 match[2] = match[2][1..-2]
                 match.pop if match.size == 4
-                # match is [ :entity, name, value ]
+                # match is [ :entitydecl, name, value ]
               end
+              # A parameter entity's event ends with '%'
               match << '%' if ref
               return match
             elsif @source.match?("ATTLIST", true)
@@ -941,23 +942,3 @@ module REXML
     end
   end
 end
-
-=begin
-  case event[0]
-  when :start_element
-  when :text
-  when :end_element
-  when :processing_instruction
-  when :cdata
-  when :comment
-  when :xmldecl
-  when :start_doctype
-  when :end_doctype
-  when :externalentity
-  when :elementdecl
-  when :entity
-  when :attlistdecl
-  when :notationdecl
-  when :end_doctype
-  end
-=end
