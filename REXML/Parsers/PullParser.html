@@ -1145,8 +1145,7 @@
   <span class="ruby-identifier">event</span> = <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">pull</span>
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">event</span>[<span class="ruby-value">0</span>]
   <span class="ruby-keyword">when</span> <span class="ruby-value">:</span><span class="ruby-value">entitydecl</span>
-    <span class="ruby-ivar">@entities</span>[ <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>] ] =
-      <span class="ruby-identifier">event</span>[<span class="ruby-value">2</span>] <span class="ruby-keyword">unless</span> <span class="ruby-identifier">event</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">=~</span> <span class="ruby-regexp">/PUBLIC|SYSTEM/</span>
+    <span class="ruby-ivar">@entities</span>[ <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>] ] = <span class="ruby-identifier">event</span>[<span class="ruby-value">2</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">event</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">3</span>
   <span class="ruby-keyword">when</span> <span class="ruby-value">:</span><span class="ruby-value">text</span>
     <span class="ruby-identifier">unnormalized</span> = <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">unnormalize</span>( <span class="ruby-identifier">event</span>[<span class="ruby-value">1</span>], <span class="ruby-ivar">@entities</span> )
     <span class="ruby-identifier">event</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">unnormalized</span>
@@ -1198,7 +1197,7 @@
 
 
           <div class="method-source-code" id="method-i-reset-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/pullparser.rb, line 97</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/pullparser.rb, line 96</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">reset</span>
   <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">reset</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1247,7 +1246,7 @@
 
 
           <div class="method-source-code" id="method-i-unshift-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/pullparser.rb, line 93</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/pullparser.rb, line 92</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">unshift</span> <span class="ruby-identifier">token</span>
   <span class="ruby-ivar">@my_stack</span>.<span class="ruby-identifier">unshift</span> <span class="ruby-identifier">token</span>
 <span class="ruby-keyword">end</span></pre>

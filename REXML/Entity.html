@@ -998,7 +998,7 @@
     <span class="ruby-keyword">else</span>
       <span class="ruby-ivar">@reference</span> = <span class="ruby-keyword">false</span>
     <span class="ruby-keyword">end</span>
-    <span class="ruby-keyword">if</span> <span class="ruby-identifier">stream</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">=~</span> <span class="ruby-regexp">/SYSTEM|PUBLIC/</span>
+    <span class="ruby-keyword">if</span> <span class="ruby-identifier">stream</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">&gt;</span> <span class="ruby-value">3</span> <span class="ruby-keyword">and</span> (<span class="ruby-identifier">stream</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">==</span> <span class="ruby-string">&#39;</span><span class="ruby-string">SYSTEM</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">or</span> <span class="ruby-identifier">stream</span>[<span class="ruby-value">2</span>] <span class="ruby-operator">==</span> <span class="ruby-string">&#39;</span><span class="ruby-string">PUBLIC</span><span class="ruby-string">&#39;</span>)
       <span class="ruby-ivar">@external</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">2</span>]
       <span class="ruby-keyword">if</span> <span class="ruby-ivar">@external</span> <span class="ruby-operator">==</span> <span class="ruby-string">&#39;</span><span class="ruby-string">SYSTEM</span><span class="ruby-string">&#39;</span>
         <span class="ruby-ivar">@ref</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">3</span>]
