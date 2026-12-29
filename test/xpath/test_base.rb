@@ -1761,6 +1761,19 @@ EOF
                    })
     end
 
+    def test_document_order_nodes_of_two_documents
+      # How the nodes of one document are placed against those of the other
+      # is implementation dependent, but each document's own nodes are in
+      # document order.
+      doc = Document.new("<root><a><b/></a><c/></root>")
+      other_doc = Document.new("<other><x><y><z/></y></x><w/></other>")
+      ext = XPath.match(other_doc, "//*").reverse
+      nodes = XPath.match(doc, "$ext | //*", nil, { "ext" => ext })
+      in_doc, in_other_doc = nodes.partition {|node| node.document.equal?(doc) }
+      assert_equal(["root", "a", "b", "c"], in_doc.collect(&:name))
+      assert_equal(["other", "x", "y", "z", "w"], in_other_doc.collect(&:name))
+    end
+
     def test_document_order_attribute_axis_across_elements
       # Attributes of different elements are ordered by their owning elements.
       doc = Document.new("<root><a id='1'/><a id='2'/><a id='3'/></root>")
