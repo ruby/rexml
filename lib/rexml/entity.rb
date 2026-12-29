@@ -34,7 +34,6 @@ module REXML
     #
     #  e = Entity.new( 'amp', '&' )
     def initialize stream, value=nil, parent=nil, reference=false
-      super(parent)
       @ndata = @pubid = @value = @external = nil
       if stream.kind_of? Array
         @name = stream[1]
@@ -62,6 +61,7 @@ module REXML
         @name = stream
         @value = value
       end
+      super(parent)
     end
 
     # Evaluates whether the given string matches an entity definition,
