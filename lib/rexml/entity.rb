@@ -52,6 +52,7 @@ module REXML
           else
             @pubid = stream[3]
             @ref = stream[4]
+            @ndata = stream[5] if stream.size == 6
           end
         else
           @value = stream[2]
