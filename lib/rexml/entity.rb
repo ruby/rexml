@@ -37,7 +37,6 @@ module REXML
       super(parent)
       @ndata = @pubid = @value = @external = nil
       if stream.kind_of? Array
-        external = Entity.external_declaration?(stream)
         @name = stream[1]
         if stream[-1] == '%'
           @reference = true
@@ -45,7 +44,7 @@ module REXML
         else
           @reference = false
         end
-        if external
+        if stream.size > 3 and (stream[2] == 'SYSTEM' or stream[2] == 'PUBLIC')
           @external = stream[2]
           if @external == 'SYSTEM'
             @ref = stream[3]
@@ -63,22 +62,6 @@ module REXML
         @name = stream
         @value = value
       end
-    end
-
-    # Returns whether +event+, an +:entitydecl+ event from
-    # REXML::Parsers::BaseParser, declares an external entity: one with a
-    # SYSTEM or PUBLIC identifier in place of a literal value.
-    #
-    # An internal entity event is <tt>[:entitydecl, name, value]</tt>, with
-    # <tt>"%"</tt> appended for a parameter entity. An external entity event
-    # has the keyword at index 2 followed by at least one identifier, which
-    # makes it longer. An external entity whose last identifier is
-    # <tt>"%"</tt> has the same event as an internal parameter entity, and
-    # this method treats it as internal.
-    def Entity.external_declaration?(event) # :nodoc:
-      internal_size = event.last == "%" ? 4 : 3
-      event.size > internal_size and
-        (event[2] == "SYSTEM" or event[2] == "PUBLIC")
     end
 
     # Evaluates whether the given string matches an entity definition,

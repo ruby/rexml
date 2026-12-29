@@ -81,8 +81,7 @@ module REXML
         event = @parser.pull
         case event[0]
         when :entitydecl
-          @entities[ event[1] ] =
-            event[2] unless Entity.external_declaration?(event)
+          @entities[ event[1] ] = event[2] if event.size == 3
         when :text
           unnormalized = @parser.unnormalize( event[1], @entities )
           event << unnormalized

@@ -53,6 +53,21 @@ module REXMLTests
       assert_equal(["my PUBLIC key"], texts)
     end
 
+    def test_parameter_entity_reference_in_text
+      source = <<~XML
+        <!DOCTYPE a [
+        <!ENTITY % parameter "value">
+        ]><a>&parameter;</a>
+      XML
+      parser = REXML::Parsers::PullParser.new(source)
+      texts = []
+      while parser.has_next?
+        event = parser.pull
+        texts << event[1] if event.text?
+      end
+      assert_equal(["&parameter;"], texts)
+    end
+
     def test_entity_replacement
       source = '<!DOCTYPE foo [
       <!ENTITY la "1234">
