@@ -1722,6 +1722,45 @@ EOF
       assert_equal(2, XPath.match(a, "$ext | *", nil, { "ext" => c }).size)
     end
 
+    def test_document_order_document_and_descendants_at_different_depths
+      doc = Document.new("<root><a><b><c/></b></a><d/></root>")
+      assert_equal(["DOC", "c", "d"],
+                   stringify_nodes(XPath.match(doc, "/ | //d | //c")))
+    end
+
+    def test_document_order_nodes_at_different_depths
+      # The shallow node's nearest ancestor shared with the deep one is the
+      # root element, well above where the deep one's walk has got to by the
+      # time the shallow one's walk runs out of ancestors.
+      doc = Document.new("<root><a><b><c><deep/></c></b></a><shallow/></root>")
+      assert_equal(["deep", "shallow"],
+                   stringify_nodes(XPath.match(doc, "//shallow | //deep")))
+
+      doc = Document.new("<root><shallow/><a><b><c><deep/></c></b></a></root>")
+      assert_equal(["shallow", "deep"],
+                   stringify_nodes(XPath.match(doc, "//shallow | //deep")))
+    end
+
+    def test_document_order_detached_element_and_its_attributes
+      element = Element.new("a")
+      element.add_attribute("x", "1")
+      element.add_attribute("y", "2")
+      child = element.add_element("b")
+      assert_equal([element, element.attribute("x"), element.attribute("y"), child],
+                   XPath.match(element, "* | @* | self::*"))
+      assert_equal([element, element.attribute("x"), element.attribute("y")],
+                   XPath.match(element, "@* | self::*"))
+    end
+
+    def test_document_order_some_attributes_of_each_element
+      doc = Document.new("<root><a x='1' y='2' z='3'/><a x='4' y='5' z='6'/></root>")
+      assert_equal(["2", "5"], XPath.match(doc, "//a/@y").collect(&:value))
+      assert_equal(["a", "2", "a", "5"],
+                   XPath.match(doc, "//a | //a/@y").collect {|node|
+                     node.node_type == :attribute ? node.value : node.name
+                   })
+    end
+
     def test_document_order_attribute_axis_across_elements
       # Attributes of different elements are ordered by their owning elements.
       doc = Document.new("<root><a id='1'/><a id='2'/><a id='3'/></root>")
