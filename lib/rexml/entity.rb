@@ -44,7 +44,7 @@ module REXML
         else
           @reference = false
         end
-        if stream[2] =~ /SYSTEM|PUBLIC/
+        if stream.size > 3 and (stream[2] == 'SYSTEM' or stream[2] == 'PUBLIC')
           @external = stream[2]
           if @external == 'SYSTEM'
             @ref = stream[3]

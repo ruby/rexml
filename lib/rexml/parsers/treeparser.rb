@@ -15,7 +15,6 @@ module REXML
       end
 
       def parse
-        entities = nil
         begin
           while true
             event = @parser.pull
@@ -50,12 +49,10 @@ module REXML
             when :processing_instruction
               @build_context.add( Instruction.new( event[1], event[2] ) )
             when :end_doctype
-              entities.each { |k,v| entities[k] = @build_context.entities[k].value }
               @build_context = @build_context.parent
             when :start_doctype
               doctype = DocType.new( event[1..-1], @build_context )
               @build_context = doctype
-              entities = {}
             when :attlistdecl
               n = AttlistDecl.new( event[1..-1] )
               @build_context.add( n )
@@ -66,7 +63,6 @@ module REXML
               n = ElementDecl.new( event[1] )
               @build_context.add(n)
             when :entitydecl
-              entities[ event[1] ] = event[2] unless event[2] =~ /PUBLIC|SYSTEM/
               @build_context.add(Entity.new(event))
             when :notationdecl
               n = NotationDecl.new( *event[1..-1] )

@@ -220,6 +220,55 @@ Last 80 unconsumed characters:
       assert_equal(source, doc.to_s)
     end
 
+    def test_internal_entity_value_containing_external_id_keyword
+      source = <<~XML.chomp
+        <!DOCTYPE a [
+        <!ENTITY system "uses SYSTEM time">
+        <!ENTITY public "my PUBLIC key">
+        ]><a>&system; &public;</a>
+      XML
+      doc = REXML::Document.new(source)
+      assert_nil(doc.doctype.entities["system"].external)
+      assert_nil(doc.doctype.entities["public"].external)
+      assert_equal("uses SYSTEM time my PUBLIC key", doc.root.text)
+      assert_equal(source, doc.to_s)
+    end
+
+    def test_internal_entity_value_equal_to_external_id_keyword
+      doc = REXML::Document.new(<<~XML)
+        <!DOCTYPE a [
+        <!ENTITY system "SYSTEM">
+        <!ENTITY public "PUBLIC">
+        <!ENTITY % parameter "PUBLIC">
+        ]><a>&system; &public;</a>
+      XML
+      entities = doc.doctype.entities
+      assert_equal("SYSTEM", entities["system"].value)
+      assert_nil(entities["system"].external)
+      assert_equal("PUBLIC", entities["public"].value)
+      assert_nil(entities["public"].external)
+      assert_equal("PUBLIC", entities["parameter"].value)
+      assert_nil(entities["parameter"].external)
+      assert_equal("SYSTEM PUBLIC", doc.root.text)
+    end
+
+    def test_external_entity
+      doc = REXML::Document.new(<<~XML)
+        <!DOCTYPE a [
+        <!ENTITY system SYSTEM "system.xml">
+        <!ENTITY public PUBLIC "-//EXAMPLE//TEXT public//EN" "public.xml">
+        <!ENTITY % parameter SYSTEM "parameter.xml">
+        ]><a/>
+      XML
+      entities = doc.doctype.entities
+      assert_equal("SYSTEM", entities["system"].external)
+      assert_equal("system.xml", entities["system"].ref)
+      assert_equal("PUBLIC", entities["public"].external)
+      assert_equal("public.xml", entities["public"].ref)
+      assert_equal("SYSTEM", entities["parameter"].external)
+      assert_equal("parameter.xml", entities["parameter"].ref)
+    end
+
     # Contributed (not only test, but bug fix!!) by Kouhei Sutou
     def test_entity_replacement
       source = %q{<!DOCTYPE foo [
