@@ -188,6 +188,19 @@ module REXMLTests
       ], events)
     end
 
+    def test_character_references_in_attribute_values
+      parser = REXML::Parsers::SAX2Parser.new('<r xmlns="urn:a&#47;b" x="&#65;&#x42;"/>')
+      actual = []
+      parser.listen(:start_element) do |uri, _local_name, _qname, attributes|
+        actual << [uri, attributes]
+      end
+      parser.parse
+
+      assert_equal([["urn:a&#47;b",
+                     {"xmlns" => "urn:a&#47;b", "x" => "&#65;&#x42;"}]],
+                   actual)
+    end
+
     def test_namespace_restore_after_shadowing
       xml = <<-XML
 <root xmlns="d0" xmlns:p="u0">
