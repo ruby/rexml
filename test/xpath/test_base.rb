@@ -246,6 +246,35 @@ module REXMLTests
       assert_equal( :comment, XPath::first(doc.root, "comment()").node_type)
     end
 
+    def test_processing_instruction_node_test
+      doc = Document.new("<r><?foo a?><?bar b?><?foo c?><child><?baz d?><?foo-bar e?></child></r>")
+
+      assert_equal(%w[a b c d e],
+                   XPath.match(doc, "//processing-instruction()").map(&:content))
+      assert_equal(%w[a c],
+                   XPath.match(doc, "//processing-instruction('foo')").map(&:content))
+      assert_equal(%w[a c],
+                   XPath.match(doc, '//processing-instruction("foo")').map(&:content))
+      assert_equal(%w[a c],
+                   XPath.match(doc, '//processing-instruction( "foo" )').map(&:content))
+      assert_equal(%w[e],
+                   XPath.match(doc, '//processing-instruction("foo-bar")').map(&:content))
+      assert_equal([],
+                   XPath.match(doc, '//processing-instruction("missing")'))
+      assert_equal([],
+                   XPath.match(doc, "//processing-instruction('')"))
+      assert_equal([],
+                   XPath.match(doc, '//processing-instruction("")'))
+      assert_equal(%w[a c],
+                   XPath.match(doc, '//child/preceding-sibling::processing-instruction("foo")').map(&:content))
+      assert_equal([2],
+                   XPath.match(doc, 'count(//processing-instruction("foo"))'))
+      assert_equal([0],
+                   XPath.match(doc, 'count(//processing-instruction(""))'))
+      assert_equal(%w[child],
+                   XPath.match(doc, '/r/*[processing-instruction("baz")]').map(&:name))
+    end
+
     def test_functions
       # trivial text() test
       # confuse-a-function

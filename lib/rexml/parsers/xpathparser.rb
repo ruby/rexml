@@ -378,16 +378,20 @@ module REXML
           parsed << type.tr('-', '_').intern
         when path.start_with?(PI)
           path = $'.lstrip
-          literal = nil
-          unless path.start_with?(')')
-            path.start_with?(LITERAL)
-            literal = $1
+          if path.start_with?(')')
+            literal = nil
+          elsif path.start_with?(LITERAL)
+            literal = $1 || $2
             path = $'.lstrip
-            raise ParseException.new("Missing ')' after processing instruction") if path[0] != ?)
+          elsif !path.empty?
+            raise ParseException.new("Invalid literal in processing instruction: <#{path}>")
+          end
+          unless path.start_with?(')')
+            raise ParseException.new("Missing ')' after processing instruction")
           end
           path = path[1..-1]
           parsed << :processing_instruction
-          parsed << (literal || '')
+          parsed << literal
         when path.start_with?(LOCAL_NAME_WILDCARD)
           prefix = $1
           path = $'
