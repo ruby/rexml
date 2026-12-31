@@ -185,6 +185,21 @@ module REXML
       attribute.prefix == '' ? '' : element_namespace_lookup(attribute.element, attribute.prefix)
     end
 
+    # `xmlns` is a reserved prefix, but looking it up returns the default namespace.
+    # If this returns true, compare prefixes instead of namespace URIs.
+    # https://www.w3.org/TR/xml-names/#xmlReserved
+    #
+    # The `attribute.prefix` check is only for non-strict mode: in strict mode,
+    # the attribute axis doesn't return namespace declarations.
+    def xmlns_prefix_involved?(attribute, xpath_prefix)
+      unbound_xmlns_prefix?(xpath_prefix) || attribute.prefix == 'xmlns'
+    end
+
+    # XPath 1.0 lets the caller bind any prefix to a namespace URI, including `xmlns`.
+    def unbound_xmlns_prefix?(xpath_prefix)
+      xpath_prefix == 'xmlns' && !@namespaces&.key?('xmlns')
+    end
+
     # Return element's namespace URI while caching the
     # intermediate result to speed up retrieval of namespaces
     def element_namespace(element)
@@ -719,6 +734,8 @@ module REXML
           when :attribute
             if prefix.nil?
               node.name == name
+            elsif xmlns_prefix_involved?(node, prefix)
+              unbound_xmlns_prefix?(prefix) and node.prefix == 'xmlns' and node.name == name
             elsif prefix.empty?
               node.name == name and attribute_namespace(node) == ""
             else
@@ -736,8 +753,12 @@ module REXML
             expected = @namespaces ? Namespace.resolve_prefix(prefix, @namespaces) : element_namespace_lookup(node, prefix, default_empty: false)
             element_namespace(node) == expected
           when :attribute
-            expected = @namespaces ? Namespace.resolve_prefix(prefix, @namespaces) : element_namespace_lookup(node.element, prefix, default_empty: false)
-            attribute_namespace(node) == expected
+            if xmlns_prefix_involved?(node, prefix)
+              unbound_xmlns_prefix?(prefix) and node.prefix == 'xmlns'
+            else
+              expected = @namespaces ? Namespace.resolve_prefix(prefix, @namespaces) : element_namespace_lookup(node.element, prefix, default_empty: false)
+              attribute_namespace(node) == expected
+            end
           else
             false
           end
