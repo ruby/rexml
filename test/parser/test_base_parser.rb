@@ -4,6 +4,15 @@ require 'rexml/parsers/baseparser'
 
 module REXMLTests
   class BaseParserTester < Test::Unit::TestCase
+    def test_xml_declaration_after_stream_change
+      parser = REXML::Parsers::BaseParser.new('<?xml version="1.0"?><first/>')
+      parser.pull while parser.has_next?
+
+      parser.stream = '<?xml version="1.1"?><second/>'
+      assert_equal([:xmldecl, "1.1", nil, nil], parser.pull)
+      assert_equal([:start_element, "second", {}], parser.pull)
+    end
+
     def test_large_xml
       large_text = "a" * 100_000
       xml = <<-XML

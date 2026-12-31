@@ -10,6 +10,8 @@ module REXMLTests
       File.open(fixture_path("documentation.xml")) do |f|
         parser = REXML::Parsers::LightParser.new( f )
         parser.parse
+        parser.rewind
+        assert_equal(:xmldecl, parser.parse[1][0])
       end
     end
   end

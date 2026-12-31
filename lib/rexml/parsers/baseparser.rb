@@ -171,7 +171,6 @@ module REXML
         @entity_expansion_limit = Security.entity_expansion_limit
         @entity_expansion_text_limit = Security.entity_expansion_text_limit
         @source.ensure_buffer
-        @version = nil
       end
 
       def add_listener( listener )
@@ -189,6 +188,7 @@ module REXML
       end
 
       def reset
+        @version = nil
         @closed = nil
         @have_root = false
         @document_status = nil
