@@ -13,7 +13,6 @@ module REXML
   class FunctionsClass # :nodoc:
     def initialize
       @context = nil
-      @node_indexes = nil
     end
 
     AVAILABLE_FUNCTIONS = %w[
@@ -47,12 +46,6 @@ module REXML
     ].to_set.freeze
 
     def context=(value); @context = value; end
-
-    # The evaluation's shared index cache, set by XPathParser so that sorting
-    # here does not re-index the same children for every call.  It is
-    # nil for the shared Functions instance, which is reachable without going
-    # through XPathParser; sort then caches for one call only.
-    def node_indexes=(value); @node_indexes = value; end
 
     # Returns the last node of the given list of nodes.
     def last( )
@@ -104,7 +97,7 @@ module REXML
       when nil
         @context[:node]
       when Array
-        XPathParser.sort(node_set, @node_indexes).first
+        XPathParser.sort(node_set).first
       end
     end
 
@@ -165,7 +158,7 @@ module REXML
       else
         case object
         when Array
-          string(XPathParser.sort(object, @node_indexes).first)
+          string(XPathParser.sort(object).first)
         when Float
           if object.nan?
             "NaN"

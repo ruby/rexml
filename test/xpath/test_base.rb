@@ -1679,8 +1679,8 @@ EOF
 
     def test_linear_performance_sort_attributes_of_one_element
       # Ordering the attributes of an element must not cost more than the
-      # attributes themselves: one whole list is indexed per element, not one
-      # list per attribute.
+      # attributes themselves: the whole list is walked once per element, not
+      # once per attribute.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [1000, 5000, 10000, 20000, 40000]
       build = ->(n) {
@@ -1694,8 +1694,8 @@ EOF
 
     def test_linear_performance_sort_children_of_one_parent
       # Ordering the children of an element must not cost more than the
-      # children themselves: one whole list is indexed per parent, not one
-      # list per node.
+      # children themselves: the whole list is walked once per parent, not
+      # once per node.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [1000, 5000, 10000, 20000, 40000]
       build = ->(n) {
@@ -1708,10 +1708,8 @@ EOF
 
     def test_linear_performance_sort_shared_within_one_evaluation
       # A predicate sorts once per candidate node -- string() takes the first
-      # node of its argument in document order -- and every one of those sorts
-      # walks up to the wide parent the candidates hang off.  They must share
-      # the evaluation's index cache, or that parent is indexed once per
-      # candidate.
+      # node of its argument in document order -- and none of those sorts may
+      # walk the children of the wide parent the candidates hang off.
       omit("This is fragile on JRuby") if RUBY_ENGINE == "jruby"
       seq = [250, 1250, 2500, 5000, 10000]
       build = ->(n) {
@@ -1753,6 +1751,58 @@ EOF
       assert_equal(2, XPath.match(a, "$ext | *", nil, { "ext" => c }).size)
     end
 
+    def test_document_order_document_and_descendants_at_different_depths
+      doc = Document.new("<root><a><b><c/></b></a><d/></root>")
+      assert_equal(["DOC", "c", "d"],
+                   stringify_nodes(XPath.match(doc, "/ | //d | //c")))
+    end
+
+    def test_document_order_nodes_at_different_depths
+      # The shallow node's nearest ancestor shared with the deep one is the
+      # root element, well above where the deep one's walk has got to by the
+      # time the shallow one's walk runs out of ancestors.
+      doc = Document.new("<root><a><b><c><deep/></c></b></a><shallow/></root>")
+      assert_equal(["deep", "shallow"],
+                   stringify_nodes(XPath.match(doc, "//shallow | //deep")))
+
+      doc = Document.new("<root><shallow/><a><b><c><deep/></c></b></a></root>")
+      assert_equal(["shallow", "deep"],
+                   stringify_nodes(XPath.match(doc, "//shallow | //deep")))
+    end
+
+    def test_document_order_detached_element_and_its_attributes
+      element = Element.new("a")
+      element.add_attribute("x", "1")
+      element.add_attribute("y", "2")
+      child = element.add_element("b")
+      assert_equal([element, element.attribute("x"), element.attribute("y"), child],
+                   XPath.match(element, "* | @* | self::*"))
+      assert_equal([element, element.attribute("x"), element.attribute("y")],
+                   XPath.match(element, "@* | self::*"))
+    end
+
+    def test_document_order_some_attributes_of_each_element
+      doc = Document.new("<root><a x='1' y='2' z='3'/><a x='4' y='5' z='6'/></root>")
+      assert_equal(["2", "5"], XPath.match(doc, "//a/@y").collect(&:value))
+      assert_equal(["a", "2", "a", "5"],
+                   XPath.match(doc, "//a | //a/@y").collect {|node|
+                     node.node_type == :attribute ? node.value : node.name
+                   })
+    end
+
+    def test_document_order_nodes_of_two_documents
+      # How the nodes of one document are placed against those of the other
+      # is implementation dependent, but each document's own nodes are in
+      # document order.
+      doc = Document.new("<root><a><b/></a><c/></root>")
+      other_doc = Document.new("<other><x><y><z/></y></x><w/></other>")
+      ext = XPath.match(other_doc, "//*").reverse
+      nodes = XPath.match(doc, "$ext | //*", nil, { "ext" => ext })
+      in_doc, in_other_doc = nodes.partition {|node| node.document.equal?(doc) }
+      assert_equal(["root", "a", "b", "c"], in_doc.collect(&:name))
+      assert_equal(["other", "x", "y", "z", "w"], in_other_doc.collect(&:name))
+    end
+
     def test_document_order_attribute_axis_across_elements
       # Attributes of different elements are ordered by their owning elements.
       doc = Document.new("<root><a id='1'/><a id='2'/><a id='3'/></root>")
@@ -1773,17 +1823,16 @@ EOF
     end
 
     def test_document_order_reflects_modification_between_matches
-      # Sorting caches the index of every child it looks up, and the cache
-      # lasts for one evaluation.  Reuse one parser, so that a cache held past
-      # an evaluation would be seen by the next one; XPath.match builds a new
-      # parser per call and could never show a stale cache.
+      # Reuse one parser, so that any ordering state kept past an evaluation
+      # would be seen by the next one; XPath.match builds a new parser per
+      # call and could never show stale state.
       doc = Document.new("<root><x id='1'/><x id='2'/><x id='3'/></root>")
       parser = XPathParser.new
       assert_equal(["1", "2", "3"], parser.parse("//x/@id", doc).collect(&:value))
 
       # Move a node rather than add or remove one: inserting or deleting shifts
       # every following sibling alike, which leaves their order intact even
-      # when the indexes are stale.
+      # under a stale ordering.
       moved = doc.root.children[0]
       doc.root.delete(moved)
       doc.root.add(moved)
