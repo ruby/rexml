@@ -88,6 +88,30 @@ module REXMLTests
       assert_equal(["ISOLat2"], listener.entities)
     end
 
+    def test_entity_declaration_with_percent_system_literal
+      source = <<-XML
+<!DOCTYPE root [
+<!ENTITY general SYSTEM "%">
+<!ENTITY % parameter "SYSTEM">
+]>
+<root/>
+      XML
+      listener = MyListener.new
+      class << listener
+        attr_accessor :entity_declarations
+        def entitydecl(content)
+          @entity_declarations << content
+        end
+      end
+      listener.entity_declarations = []
+      REXML::Document.parse_stream(source, listener)
+      assert_equal([
+                     ["general", "SYSTEM", "%"],
+                     ["%", "parameter", "SYSTEM"],
+                   ],
+                   listener.entity_declarations)
+    end
+
     def test_entity_replacement
       source = <<-XML
 <!DOCTYPE foo [

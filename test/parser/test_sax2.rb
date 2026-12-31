@@ -78,6 +78,17 @@ module REXMLTests
 <!ENTITY name SYSTEM "system-literal">
                 INTERNAL_SUBSET
               end
+
+              def test_with_percent_literal
+                declaration = [
+                  "name",
+                  "SYSTEM", "%",
+                ]
+                assert_equal([declaration],
+                             parse(<<-INTERNAL_SUBSET))
+<!ENTITY name SYSTEM "%">
+                INTERNAL_SUBSET
+              end
             end
 
             class TestPublic < self
@@ -102,6 +113,16 @@ module REXMLTests
 <!ENTITY name PUBLIC "public-literal" "system-literal">
                 INTERNAL_SUBSET
               end
+
+              def test_with_percent_literal
+                declaration = [
+                  "name",
+                  "PUBLIC", "public-literal", "%",
+                ]
+                assert_equal([declaration], parse(<<-INTERNAL_SUBSET))
+<!ENTITY name PUBLIC "public-literal" "%">
+                INTERNAL_SUBSET
+              end
             end
           end
         end
@@ -119,6 +140,12 @@ module REXMLTests
 <!ENTITY % name 'value'>
               INTERNAL_SUBSET
             end
+
+            def test_value_equal_to_external_id_keyword
+              assert_equal([["%", "name", "SYSTEM"]], parse(<<-INTERNAL_SUBSET))
+<!ENTITY % name "SYSTEM">
+              INTERNAL_SUBSET
+            end
           end
 
           class TestExternlID < self
@@ -131,6 +158,18 @@ module REXMLTests
               assert_equal([declaration],
                              parse(<<-INTERNAL_SUBSET))
 <!ENTITY % name SYSTEM "system-literal">
+              INTERNAL_SUBSET
+            end
+
+            def test_with_percent_literal
+              declaration = [
+                "%",
+                "name",
+                "SYSTEM", "%",
+              ]
+              assert_equal([declaration],
+                             parse(<<-INTERNAL_SUBSET))
+<!ENTITY % name SYSTEM "%">
               INTERNAL_SUBSET
             end
 
