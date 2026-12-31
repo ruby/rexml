@@ -751,7 +751,6 @@
   <span class="ruby-ivar">@attlist_mappings</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-ivar">@document</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-ivar">@element_namespaces_cache</span> = {}
-  <span class="ruby-ivar">@node_indexes</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-ivar">@nest</span> = <span class="ruby-value">0</span>
   <span class="ruby-ivar">@strict</span> = <span class="ruby-identifier">strict</span>
 <span class="ruby-keyword">end</span></pre>
@@ -781,7 +780,7 @@
               <div class="method-heading">
                 <a href="#method-c-sort" title="Link to this method">
                   <span class="method-name">sort</span>
-                  <span class="method-args">(array_of_nodes, node_indexes = nil)</span>
+                  <span class="method-args">(array_of_nodes)</span>
                 </a>
               </div>
 
@@ -800,21 +799,88 @@
 
 
           <div class="method-source-code" id="method-c-sort-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 841</span>
-<span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier">sort</span>(<span class="ruby-identifier">array_of_nodes</span>, <span class="ruby-identifier">node_indexes</span> = <span class="ruby-keyword">nil</span>)
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 823</span>
+<span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier">sort</span>(<span class="ruby-identifier">array_of_nodes</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">array_of_nodes</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">array_of_nodes</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">&lt;=</span> <span class="ruby-value">1</span>
-  <span class="ruby-identifier">node_indexes</span> ||= {}.<span class="ruby-identifier">compare_by_identity</span>
-  <span class="ruby-identifier">stop</span> = <span class="ruby-identifier">common_ancestor</span>(<span class="ruby-identifier">array_of_nodes</span>)
-  <span class="ruby-identifier">array_of_nodes</span>.<span class="ruby-identifier">sort_by</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">node</span><span class="ruby-operator">|</span>
+  <span class="ruby-identifier">nodeset</span> = <span class="ruby-constant">Set</span>.<span class="ruby-identifier">new</span>.<span class="ruby-identifier">compare_by_identity</span>.<span class="ruby-identifier">merge</span>(<span class="ruby-identifier">array_of_nodes</span>)
+  <span class="ruby-identifier">elements_with_attribute</span> = <span class="ruby-keyword">nil</span>
+  <span class="ruby-comment"># Keyed by every node of the reduced tree; the value lists the children</span>
+  <span class="ruby-comment"># it has in that tree, or is nil while it has none.</span>
+  <span class="ruby-identifier">reduced_children</span> = {}.<span class="ruby-identifier">compare_by_identity</span>
+
+  <span class="ruby-comment"># Each attribute is folded onto its owner element: an attribute has no</span>
+  <span class="ruby-comment"># place of its own in the child tree, so it is ordered by its element</span>
+  <span class="ruby-comment"># and emitted right after it.</span>
+  <span class="ruby-identifier">walks</span> = []
+  <span class="ruby-identifier">array_of_nodes</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">node</span><span class="ruby-operator">|</span>
     <span class="ruby-keyword">if</span> <span class="ruby-identifier">node</span>.<span class="ruby-identifier">node_type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">attribute</span>
-      <span class="ruby-comment"># An attribute has no place of its own in the child tree, so its key</span>
-      <span class="ruby-comment"># extends that of the element carrying it.</span>
-      <span class="ruby-identifier">ancestor_indexes</span>(<span class="ruby-identifier">node</span>.<span class="ruby-identifier">element</span>, <span class="ruby-identifier">node_indexes</span>, <span class="ruby-identifier">stop</span>) <span class="ruby-operator">&lt;&lt;</span>
-        <span class="ruby-constant">ATTRIBUTE_POSITION</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">attribute_position</span>(<span class="ruby-identifier">node</span>, <span class="ruby-identifier">node_indexes</span>)
+      <span class="ruby-identifier">node</span> = <span class="ruby-identifier">node</span>.<span class="ruby-identifier">element</span>
+      <span class="ruby-identifier">elements_with_attribute</span> ||= <span class="ruby-constant">Set</span>.<span class="ruby-identifier">new</span>.<span class="ruby-identifier">compare_by_identity</span>
+      <span class="ruby-identifier">elements_with_attribute</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">node</span>
+    <span class="ruby-keyword">end</span>
+    <span class="ruby-keyword">next</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">reduced_children</span>.<span class="ruby-identifier">key?</span>(<span class="ruby-identifier">node</span>)
+    <span class="ruby-identifier">reduced_children</span>[<span class="ruby-identifier">node</span>] = <span class="ruby-keyword">nil</span>
+    <span class="ruby-identifier">walks</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">node</span>
+  <span class="ruby-keyword">end</span>
+
+  <span class="ruby-comment"># Walk up from all nodes in lockstep, linking each visited node under</span>
+  <span class="ruby-comment"># its parent.  A walk ends by merging into a visited node or at a</span>
+  <span class="ruby-comment"># parentless root.  Walks only ever vanish by merging, so a sole</span>
+  <span class="ruby-comment"># surviving walk stands at a common ancestor of every node, and the</span>
+  <span class="ruby-comment"># climb can stop there, well below the top of a large document.  The</span>
+  <span class="ruby-comment"># early stop is sound only while no walk has ended at a parentless</span>
+  <span class="ruby-comment"># root: after that, the survivor has to keep climbing until it merges,</span>
+  <span class="ruby-comment"># or its subtree would be traversed beside that root&#39;s tree instead of</span>
+  <span class="ruby-comment"># inside it.</span>
+  <span class="ruby-identifier">tree_roots</span> = []
+  <span class="ruby-keyword">until</span> <span class="ruby-identifier">walks</span>.<span class="ruby-identifier">empty?</span> <span class="ruby-operator">||</span> (<span class="ruby-identifier">walks</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">1</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">tree_roots</span>.<span class="ruby-identifier">empty?</span>)
+    <span class="ruby-identifier">next_walks</span> = []
+    <span class="ruby-identifier">walks</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">node</span><span class="ruby-operator">|</span>
+      <span class="ruby-identifier">parent</span> = <span class="ruby-identifier">node</span>.<span class="ruby-identifier">parent</span>
+      <span class="ruby-keyword">if</span> <span class="ruby-identifier">parent</span>.<span class="ruby-identifier">nil?</span>
+        <span class="ruby-identifier">tree_roots</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">node</span>
+      <span class="ruby-keyword">elsif</span> <span class="ruby-identifier">reduced_children</span>.<span class="ruby-identifier">key?</span>(<span class="ruby-identifier">parent</span>)
+        (<span class="ruby-identifier">reduced_children</span>[<span class="ruby-identifier">parent</span>] ||= []) <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">node</span>
+      <span class="ruby-keyword">else</span>
+        <span class="ruby-identifier">reduced_children</span>[<span class="ruby-identifier">parent</span>] = [<span class="ruby-identifier">node</span>]
+        <span class="ruby-identifier">next_walks</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">parent</span>
+      <span class="ruby-keyword">end</span>
+    <span class="ruby-keyword">end</span>
+    <span class="ruby-identifier">walks</span> = <span class="ruby-identifier">next_walks</span>
+  <span class="ruby-keyword">end</span>
+
+  <span class="ruby-comment"># Depth-first traversal of the reduced tree, emitting nodes in document</span>
+  <span class="ruby-comment"># order: each node, then its attributes, then its children.</span>
+  <span class="ruby-identifier">sorted</span> = []
+  <span class="ruby-identifier">stack</span> = <span class="ruby-identifier">tree_roots</span>.<span class="ruby-identifier">concat</span>(<span class="ruby-identifier">walks</span>).<span class="ruby-identifier">reverse!</span>
+  <span class="ruby-keyword">until</span> <span class="ruby-identifier">stack</span>.<span class="ruby-identifier">empty?</span>
+    <span class="ruby-identifier">node</span> = <span class="ruby-identifier">stack</span>.<span class="ruby-identifier">pop</span>
+    <span class="ruby-identifier">sorted</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">node</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">nodeset</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">node</span>)
+
+    <span class="ruby-keyword">if</span> <span class="ruby-identifier">elements_with_attribute</span>&amp;.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">node</span>)
+      <span class="ruby-identifier">node</span>.<span class="ruby-identifier">attributes</span>.<span class="ruby-identifier">each_attribute</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">attribute</span><span class="ruby-operator">|</span>
+        <span class="ruby-identifier">sorted</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">attribute</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">nodeset</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">attribute</span>)
+      <span class="ruby-keyword">end</span>
+    <span class="ruby-keyword">end</span>
+
+    <span class="ruby-identifier">children</span> = <span class="ruby-identifier">reduced_children</span>[<span class="ruby-identifier">node</span>]
+    <span class="ruby-keyword">next</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">children</span>
+    <span class="ruby-keyword">if</span> <span class="ruby-identifier">children</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">1</span>
+      <span class="ruby-identifier">stack</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">children</span>[<span class="ruby-value">0</span>]
     <span class="ruby-keyword">else</span>
-      <span class="ruby-identifier">ancestor_indexes</span>(<span class="ruby-identifier">node</span>, <span class="ruby-identifier">node_indexes</span>, <span class="ruby-identifier">stop</span>)
+      <span class="ruby-comment"># Every node of the reduced tree is linked under its parent, so</span>
+      <span class="ruby-comment"># being a key of reduced_children is enough to tell which of the</span>
+      <span class="ruby-comment"># real children belong to it.</span>
+      <span class="ruby-identifier">in_document_order</span> = []
+      <span class="ruby-identifier">node</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">child</span><span class="ruby-operator">|</span>
+        <span class="ruby-keyword">next</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">reduced_children</span>.<span class="ruby-identifier">key?</span>(<span class="ruby-identifier">child</span>)
+        <span class="ruby-identifier">in_document_order</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">child</span>
+        <span class="ruby-keyword">break</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">in_document_order</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">children</span>.<span class="ruby-identifier">size</span>
+      <span class="ruby-keyword">end</span>
+      <span class="ruby-identifier">stack</span>.<span class="ruby-identifier">concat</span>(<span class="ruby-identifier">in_document_order</span>.<span class="ruby-identifier">reverse!</span>)
     <span class="ruby-keyword">end</span>
   <span class="ruby-keyword">end</span>
+  <span class="ruby-identifier">sorted</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -825,9 +891,9 @@
 
           <p>Reorders an array of nodes so that they are in document order.</p>
 
-<p><a href="Node.html"><code>Node</code></a> sets are built up as unordered sets by the axis scanners, so they have to be put back into order here.  A node is keyed on the index it holds under each of its ancestors, outermost first, so that comparing two keys compares them at their first differing ancestor.</p>
+<p><a href="Node.html"><code>Node</code></a> sets are built up as unordered sets by the axis scanners, so they have to be put back into order here. Builds the reduced tree spanning the nodes – each node’s walk toward the root, cut off where it merges into another walk – and reads the nodes back off with a depth-first traversal, which meets them in document order.  Nothing above the nodes’ common ancestor is visited.</p>
 
-<p><code>node_indexes</code> caches the index of every child and attribute that had to be looked up.  Pass the same one to every sort of an evaluation: a sort can happen many times per evaluation (Functions#string sorts once per candidate node), and those sorts usually revisit the same parents. Passing nothing just means the caching lasts for this one call.</p>
+<p>The input must not contain the same node twice; an <a href="XPath.html"><code>XPath</code></a> node-set never does, and the result for one that does is unspecified.</p>
 
 
         </div>
@@ -881,7 +947,7 @@
 
 
           <div class="method-source-code" id="method-i-5B-5D-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 105</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 104</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">[]=</span>( <span class="ruby-identifier">variable_name</span>, <span class="ruby-identifier">value</span> )
   <span class="ruby-ivar">@variables</span>[<span class="ruby-identifier">variable_name</span>] = <span class="ruby-identifier">coerce_variable</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -930,7 +996,7 @@
 
 
           <div class="method-source-code" id="method-i-first-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 114</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 113</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">first</span>( <span class="ruby-identifier">path_stack</span>, <span class="ruby-identifier">node</span> )
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">nil</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">path</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">0</span>
 
@@ -1013,7 +1079,7 @@
 
 
           <div class="method-source-code" id="method-i-get_first-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 94</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 93</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">get_first</span> <span class="ruby-identifier">path</span>, <span class="ruby-identifier">node</span>
   <span class="ruby-identifier">path_stack</span> = <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">parse</span>( <span class="ruby-identifier">path</span> )
   <span class="ruby-ivar">@document</span> = <span class="ruby-identifier">node</span>.<span class="ruby-identifier">document</span>
@@ -1064,28 +1130,17 @@
 
 
           <div class="method-source-code" id="method-i-match-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 151</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 150</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">match</span>(<span class="ruby-identifier">path_stack</span>, <span class="ruby-identifier">node</span>)
   <span class="ruby-ivar">@document</span> = <span class="ruby-identifier">node</span>.<span class="ruby-identifier">document</span>
-  <span class="ruby-comment"># A fresh cache per evaluation, so that a document modified between two</span>
-  <span class="ruby-comment"># evaluations is not ordered by stale indexes.</span>
-  <span class="ruby-ivar">@node_indexes</span> = {}.<span class="ruby-identifier">compare_by_identity</span>
-  <span class="ruby-ivar">@functions</span>.<span class="ruby-identifier">node_indexes</span> = <span class="ruby-ivar">@node_indexes</span>
   <span class="ruby-identifier">nodeset</span> = [<span class="ruby-identifier">node</span>]
   <span class="ruby-identifier">result</span> = <span class="ruby-identifier">expr</span>(<span class="ruby-identifier">path_stack</span>, <span class="ruby-identifier">nodeset</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">result</span>
   <span class="ruby-keyword">when</span> <span class="ruby-constant">Array</span> <span class="ruby-comment"># nodeset</span>
-    <span class="ruby-constant">XPathParser</span>.<span class="ruby-identifier">sort</span>(<span class="ruby-identifier">result</span>, <span class="ruby-ivar">@node_indexes</span>)
+    <span class="ruby-constant">XPathParser</span>.<span class="ruby-identifier">sort</span>(<span class="ruby-identifier">result</span>)
   <span class="ruby-keyword">else</span>
     [<span class="ruby-identifier">result</span>]
   <span class="ruby-keyword">end</span>
-<span class="ruby-keyword">ensure</span>
-  <span class="ruby-comment"># Let go of the indexes: they are no use to the next evaluation, and the</span>
-  <span class="ruby-comment"># cache holds one entry per node it had to look up.  The document itself</span>
-  <span class="ruby-comment"># stays reachable through @document and @element_namespaces_cache, which</span>
-  <span class="ruby-comment"># outlive the evaluation.</span>
-  <span class="ruby-ivar">@node_indexes</span> = <span class="ruby-keyword">nil</span>
-  <span class="ruby-ivar">@functions</span>.<span class="ruby-identifier">node_indexes</span> = <span class="ruby-keyword">nil</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1132,7 +1187,7 @@
 
 
           <div class="method-source-code" id="method-i-namespaces-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 75</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 74</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">namespaces=</span>( <span class="ruby-identifier">namespaces</span>={} )
   <span class="ruby-ivar">@namespaces</span> = <span class="ruby-identifier">namespaces</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1181,7 +1236,7 @@
 
 
           <div class="method-source-code" id="method-i-parse-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 83</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 82</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">parse</span> <span class="ruby-identifier">path</span>, <span class="ruby-identifier">node</span>
   <span class="ruby-identifier">path_stack</span> = <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">parse</span>( <span class="ruby-identifier">path</span> )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">node</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Array</span>)
@@ -1237,7 +1292,7 @@
 
 
           <div class="method-source-code" id="method-i-predicate-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 100</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 99</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">predicate</span> <span class="ruby-identifier">path</span>, <span class="ruby-identifier">node</span>
   <span class="ruby-identifier">path_stack</span> = <span class="ruby-ivar">@parser</span>.<span class="ruby-identifier">parse</span>( <span class="ruby-identifier">path</span> )
   <span class="ruby-identifier">match</span>( <span class="ruby-identifier">path_stack</span>, <span class="ruby-identifier">node</span> )
@@ -1287,7 +1342,7 @@
 
 
           <div class="method-source-code" id="method-i-variables-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 79</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/xpath_parser.rb, line 78</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">variables=</span>(<span class="ruby-identifier">vars</span>)
   <span class="ruby-ivar">@variables</span> = <span class="ruby-identifier">vars</span>.<span class="ruby-identifier">transform_values</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">v</span><span class="ruby-operator">|</span> <span class="ruby-identifier">coerce_variable</span>(<span class="ruby-identifier">v</span>) }
 <span class="ruby-keyword">end</span></pre>
