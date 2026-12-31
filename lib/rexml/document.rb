@@ -190,7 +190,7 @@ module REXML
           if @children[ insert_before_index ].kind_of? DocType
             @children[ insert_before_index ] = child
           else
-            @children[ insert_before_index-1, 0 ] = child
+            @children.insert(insert_before_index, child)
           end
         else  # Insert at end of list
           @children << child
