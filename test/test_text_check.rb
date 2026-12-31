@@ -55,6 +55,21 @@ module REXMLTests
     end
 
     class TestInvalid < self
+      def test_control_character
+        # U+0008 BACKSPACE
+        assert_check_failed("a\bc", "\b")
+      end
+
+      def test_control_character_after_new_line
+        # U+0008 BACKSPACE
+        assert_check_failed("a\nb\bc", "\b")
+      end
+
+      def test_control_character_before_new_line
+        # U+0008 BACKSPACE
+        assert_check_failed("a\bb\nc", "\b")
+      end
+
       def test_lt
         assert_check_failed("<;", "<")
       end
