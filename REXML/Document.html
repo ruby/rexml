@@ -1279,7 +1279,7 @@
       <span class="ruby-keyword">if</span> <span class="ruby-ivar">@children</span>[ <span class="ruby-identifier">insert_before_index</span> ].<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">DocType</span>
         <span class="ruby-ivar">@children</span>[ <span class="ruby-identifier">insert_before_index</span> ] = <span class="ruby-identifier">child</span>
       <span class="ruby-keyword">else</span>
-        <span class="ruby-ivar">@children</span>[ <span class="ruby-identifier">insert_before_index</span><span class="ruby-operator">-</span><span class="ruby-value">1</span>, <span class="ruby-value">0</span> ] = <span class="ruby-identifier">child</span>
+        <span class="ruby-ivar">@children</span>.<span class="ruby-identifier">insert</span>(<span class="ruby-identifier">insert_before_index</span>, <span class="ruby-identifier">child</span>)
       <span class="ruby-keyword">end</span>
     <span class="ruby-keyword">else</span>  <span class="ruby-comment"># Insert at end of list</span>
       <span class="ruby-ivar">@children</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">child</span>
