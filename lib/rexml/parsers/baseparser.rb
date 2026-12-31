@@ -375,7 +375,7 @@ module REXML
                 match.pop if match.size == 4
                 # match is [ :entity, name, value ]
               end
-              match << '%' if ref
+              match.insert(1, '%') if ref
               return match
             elsif @source.match?("ATTLIST", true)
               md = @source.match(Private::ATTLISTDECL_END, true)

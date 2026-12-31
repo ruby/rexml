@@ -106,7 +106,7 @@ module REXMLTests
     end
 
     def test_readers_with_reference
-      entity = REXML::Entity.new([:entitydecl, "a", "B", "%"])
+      entity = REXML::Entity.new([:entitydecl, "%", "a", "B"])
       assert_equal([
                      '<!ENTITY % a "B">',
                      "a",
@@ -267,6 +267,47 @@ Last 80 unconsumed characters:
       assert_equal("public.xml", entities["public"].ref)
       assert_equal("SYSTEM", entities["parameter"].external)
       assert_equal("parameter.xml", entities["parameter"].ref)
+    end
+
+    def test_external_entity_with_percent_system_literal
+      doc = REXML::Document.new(<<~XML)
+        <!DOCTYPE a [
+        <!ENTITY system SYSTEM "%">
+        <!ENTITY public PUBLIC "-//EXAMPLE//TEXT public//EN" "%">
+        ]><a/>
+      XML
+      entities = doc.doctype.entities
+      assert_equal("SYSTEM", entities["system"].external)
+      assert_equal("%", entities["system"].ref)
+      assert_equal("PUBLIC", entities["public"].external)
+      assert_equal("-//EXAMPLE//TEXT public//EN", entities["public"].pubid)
+      assert_equal("%", entities["public"].ref)
+      assert_equal(<<~XML.chomp, doc.to_s)
+        <!DOCTYPE a [
+        <!ENTITY system SYSTEM "%">
+        <!ENTITY public PUBLIC "-//EXAMPLE//TEXT public//EN" "%">
+        ]><a/>
+      XML
+    end
+
+    def test_parameter_entity_with_value_equal_to_external_id_keyword
+      doc = REXML::Document.new(<<~XML)
+        <!DOCTYPE a [
+        <!ENTITY % parameter "SYSTEM">
+        <!ENTITY % external SYSTEM "%">
+        ]><a/>
+      XML
+      entities = doc.doctype.entities
+      assert_equal("SYSTEM", entities["parameter"].value)
+      assert_nil(entities["parameter"].external)
+      assert_equal("SYSTEM", entities["external"].external)
+      assert_equal("%", entities["external"].ref)
+      assert_equal(<<~XML.chomp, doc.to_s)
+        <!DOCTYPE a [
+        <!ENTITY % parameter "SYSTEM">
+        <!ENTITY % external SYSTEM "%">
+        ]><a/>
+      XML
     end
 
     # Contributed (not only test, but bug fix!!) by Kouhei Sutou

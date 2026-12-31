@@ -209,28 +209,15 @@ module REXML
 
       def handle_entitydecl( event )
         @entities[ event[1] ] = event[2] if event.size == 3
-        parameter_reference_p = false
+        parameter_reference_p = (event[1] == "%")
+        event.delete_at(1) if parameter_reference_p
         case event[2]
         when "SYSTEM"
-          if event.size == 5
-            if event.last == "%"
-              parameter_reference_p = true
-            else
-              event[4, 0] = "NDATA"
-            end
-          end
+          event[4, 0] = "NDATA" if event.size == 5
         when "PUBLIC"
-          if event.size == 6
-            if event.last == "%"
-              parameter_reference_p = true
-            else
-              event[5, 0] = "NDATA"
-            end
-          end
-        else
-          parameter_reference_p = (event.size == 4)
+          event[5, 0] = "NDATA" if event.size == 6
         end
-        event[1, 0] = event.pop if parameter_reference_p
+        event[1, 0] = "%" if parameter_reference_p
         handle( event[0], event[1..-1] )
       end
 

@@ -37,13 +37,13 @@ module REXML
       super(parent)
       @ndata = @pubid = @value = @external = nil
       if stream.kind_of? Array
-        @name = stream[1]
-        if stream[-1] == '%'
+        if stream[1] == '%'
           @reference = true
-          stream.pop
+          stream.delete_at 1
         else
           @reference = false
         end
+        @name = stream[1]
         if stream.size > 3 and (stream[2] == 'SYSTEM' or stream[2] == 'PUBLIC')
           @external = stream[2]
           if @external == 'SYSTEM'
