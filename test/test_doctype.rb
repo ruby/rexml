@@ -195,6 +195,40 @@ module REXMLTests
     end
   end
 
+  class TestDocTypeAdd < Test::Unit::TestCase
+    def setup
+      @doc = REXML::Document.new("<!DOCTYPE root []><root>&greeting;</root>")
+      @entity = REXML::Entity.new("greeting", "Hello")
+    end
+
+    def test_append_entity
+      assert_same(@entity, @doc.doctype << @entity)
+      assert_same(@entity, @doc.doctype.entities["greeting"])
+      assert_equal("Hello", @doc.root.text)
+    end
+
+    def test_push_entity
+      assert_same(@entity, @doc.doctype.push(@entity))
+      assert_same(@entity, @doc.doctype.entities["greeting"])
+      assert_equal("Hello", @doc.root.text)
+    end
+
+    def test_append_non_entity
+      comment = REXML::Comment.new("comment")
+      assert_same(comment, @doc.doctype << comment)
+      assert_equal([comment], @doc.doctype.children)
+    end
+
+    def test_deep_clone
+      @doc.doctype.add(@entity)
+      cloned = @doc.deep_clone
+      assert_equal(@doc.to_s, cloned.to_s)
+      assert_equal("Hello", cloned.root.text)
+      cloned.doctype.add(REXML::Entity.new("greeting", "Bye"))
+      assert_equal("Hello", @doc.root.text)
+    end
+  end
+
   class TestNotationDeclPublic < Test::Unit::TestCase
     def setup
       @name = "vrml"
