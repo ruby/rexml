@@ -588,6 +588,8 @@
       </summary>
       <ul class="nav-list" role="directory">
 
+        <li ><a href="#method-i-3C-3C">&lt;&lt;</a></li>
+
         <li class="calls-super" ><a href="#method-i-add">add</a></li>
 
         <li ><a href="#method-i-attribute_of">attribute_of</a></li>
@@ -607,6 +609,8 @@
         <li ><a href="#method-i-notations">notations</a></li>
 
         <li ><a href="#method-i-public">public</a></li>
+
+        <li ><a href="#method-i-push">push</a></li>
 
         <li ><a href="#method-i-system">system</a></li>
 
@@ -933,6 +937,46 @@
        </header>
 
 
+      <div id="method-i-3C-3C" class="method-detail anchor-link method-alias">
+        <div class="method-header">
+          <div class="method-heading-group">
+
+              <div class="method-heading">
+                <a href="#method-i-3C-3C" title="Link to this method">
+                  <span class="method-name">&lt;&lt;</span>
+                  <span class="method-args">(child)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+        </div>
+
+
+
+
+        <div class="method-description">
+
+
+          
+
+
+        </div>
+
+
+
+
+
+        <div class="aliases">
+          Alias for: <a href="DocType.html#method-i-add">add</a>
+        </div>
+
+      </div>
+
+
       <div id="method-i-add" class="method-detail anchor-link ">
         <div class="method-header">
           <div class="method-heading-group">
@@ -964,6 +1008,7 @@
   <span class="ruby-keyword">super</span>(<span class="ruby-identifier">child</span>)
   <span class="ruby-ivar">@entities</span> = <span class="ruby-constant">DEFAULT_ENTITIES</span>.<span class="ruby-identifier">dup</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@entities</span> <span class="ruby-operator">==</span> <span class="ruby-constant">DEFAULT_ENTITIES</span>
   <span class="ruby-ivar">@entities</span>[ <span class="ruby-identifier">child</span>.<span class="ruby-identifier">name</span> ] = <span class="ruby-identifier">child</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">child</span>.<span class="ruby-identifier">kind_of?</span> <span class="ruby-constant">Entity</span>
+  <span class="ruby-identifier">child</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -983,6 +1028,10 @@
         </div>
 
 
+
+        <div class="aliases">
+          Also aliased as: <a href="DocType.html#method-i-push">push</a>, <a href="DocType.html#method-i-3C-3C">&lt;&lt;</a>
+        </div>
 
 
 
@@ -1312,7 +1361,7 @@
 
 
           <div class="method-source-code" id="method-i-notation-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 237</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 240</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">notation</span>(<span class="ruby-identifier">name</span>)
   <span class="ruby-identifier">notations</span>.<span class="ruby-identifier">find</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">notation_decl</span><span class="ruby-operator">|</span>
     <span class="ruby-identifier">notation_decl</span>.<span class="ruby-identifier">name</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">name</span>
@@ -1365,7 +1414,7 @@
 
 
           <div class="method-source-code" id="method-i-notations-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 229</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 232</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">notations</span>
   <span class="ruby-identifier">children</span>().<span class="ruby-identifier">select</span> {<span class="ruby-operator">|</span><span class="ruby-identifier">node</span><span class="ruby-operator">|</span> <span class="ruby-identifier">node</span>.<span class="ruby-identifier">kind_of?</span>(<span class="ruby-constant">REXML</span><span class="ruby-operator">::</span><span class="ruby-constant">NotationDecl</span>)}
 <span class="ruby-keyword">end</span></pre>
@@ -1416,7 +1465,7 @@
 
 
           <div class="method-source-code" id="method-i-public-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 203</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 206</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">public</span>
   <span class="ruby-keyword">case</span> <span class="ruby-ivar">@external_id</span>
   <span class="ruby-keyword">when</span> <span class="ruby-string">&quot;</span><span class="ruby-string">SYSTEM</span><span class="ruby-string">&quot;</span>
@@ -1442,6 +1491,46 @@
 
 
 
+
+      </div>
+
+
+      <div id="method-i-push" class="method-detail anchor-link method-alias">
+        <div class="method-header">
+          <div class="method-heading-group">
+
+              <div class="method-heading">
+                <a href="#method-i-push" title="Link to this method">
+                  <span class="method-name">push</span>
+                  <span class="method-args">(child)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+        </div>
+
+
+
+
+        <div class="method-description">
+
+
+          
+
+
+        </div>
+
+
+
+
+
+        <div class="aliases">
+          Alias for: <a href="DocType.html#method-i-add">add</a>
+        </div>
 
       </div>
 
@@ -1472,7 +1561,7 @@
 
 
           <div class="method-source-code" id="method-i-system-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 215</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/doctype.rb, line 218</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">system</span>
   <span class="ruby-keyword">case</span> <span class="ruby-ivar">@external_id</span>
   <span class="ruby-keyword">when</span> <span class="ruby-string">&quot;</span><span class="ruby-string">SYSTEM</span><span class="ruby-string">&quot;</span>
