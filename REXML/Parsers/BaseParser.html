@@ -1335,7 +1335,6 @@
   <span class="ruby-ivar">@entity_expansion_limit</span> = <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_limit</span>
   <span class="ruby-ivar">@entity_expansion_text_limit</span> = <span class="ruby-constant">Security</span>.<span class="ruby-identifier">entity_expansion_text_limit</span>
   <span class="ruby-ivar">@source</span>.<span class="ruby-identifier">ensure_buffer</span>
-  <span class="ruby-ivar">@version</span> = <span class="ruby-keyword">nil</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1398,7 +1397,7 @@
 
 
           <div class="method-source-code" id="method-i-add_listener-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 177</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 176</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">add_listener</span>( <span class="ruby-identifier">listener</span> )
   <span class="ruby-ivar">@listeners</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">listener</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1834,8 +1833,9 @@
 
 
           <div class="method-source-code" id="method-i-reset-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 191</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 190</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">reset</span>
+  <span class="ruby-ivar">@version</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-ivar">@closed</span> = <span class="ruby-keyword">nil</span>
   <span class="ruby-ivar">@have_root</span> = <span class="ruby-keyword">false</span>
   <span class="ruby-ivar">@document_status</span> = <span class="ruby-keyword">nil</span>
@@ -1890,7 +1890,7 @@
 
 
           <div class="method-source-code" id="method-i-stream-3D-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 186</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/parsers/baseparser.rb, line 185</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">stream=</span>( <span class="ruby-identifier">source</span> )
   <span class="ruby-ivar">@source</span> = <span class="ruby-constant">SourceFactory</span>.<span class="ruby-identifier">create_from</span>( <span class="ruby-identifier">source</span> )
   <span class="ruby-identifier">reset</span>
