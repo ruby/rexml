@@ -234,6 +234,22 @@ Last 80 unconsumed characters:
         DETAIL
       end
 
+      data("upper case" => "XML",
+           "capitalized" => "Xml",
+           "mixed case" => "xmL")
+      def test_reserved_target(target)
+        exception = assert_raise(REXML::ParseException) do
+          parse("<a><?#{target} content?></a>")
+        end
+        assert_equal(<<~DETAIL.chomp, exception.to_s)
+          Malformed XML: Reserved processing instruction target: <#{target}>
+          Line: 1
+          Position: 18
+          Last 80 unconsumed characters:
+          #{target} content?>
+        DETAIL
+      end
+
       def test_xml_declaration_standalone_no_yes_or_no
         exception = assert_raise(REXML::ParseException) do
           parse('<?xml version="1.0" standalone="YES"?>')
@@ -311,6 +327,11 @@ Last 80 unconsumed characters:
     def test_content_question
       document = REXML::Document.new("<a><?name con?tent?></a>")
       assert_equal("con?tent", document.root.children.first.content)
+    end
+
+    def test_target_starting_with_xml
+      document = parse("<?xml-stylesheet href='a.xsl'?><r/>")
+      assert_equal("xml-stylesheet", document.children.first.target)
     end
 
     def test_non_ascii_target

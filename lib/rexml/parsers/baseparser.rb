@@ -738,6 +738,10 @@ module REXML
         name = parse_name("Malformed XML: Invalid processing instruction node")
         if name == "xml"
           xml_declaration
+        elsif name.casecmp?("xml")
+          # PITarget ::= Name - (('X' | 'x') ('M' | 'm') ('L' | 'l'))
+          @source.position -= name.bytesize
+          raise ParseException.new("Malformed XML: Reserved processing instruction target: <#{name}>", @source)
         else # PITarget
           if @source.skip_spaces # e.g. <?name content?>
             start_position = @source.position
