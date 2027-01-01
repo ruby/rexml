@@ -1388,7 +1388,7 @@ module REXML
     # each name must be a string:
     #
     #   e = REXML::Element.new
-    #   a = [['foo' => 'bar'], ['baz' => 'bat']]
+    #   a = [['foo', 'bar'], ['baz', 'bat']]
     #   e.add_attributes(a)
     #
     def add_attributes hash
