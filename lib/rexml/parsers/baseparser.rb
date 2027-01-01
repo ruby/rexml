@@ -157,6 +157,7 @@ module REXML
         CARRIAGE_RETURN_NEWLINE_PATTERN = /\r\n?/
         CHARACTER_REFERENCES = /&#((?:\d+)|(?:x[a-fA-F0-9]+));/
         XML_PREFIXED_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
+        XMLNS_PREFIXED_NAMESPACE = "http://www.w3.org/2000/xmlns/"
         EXTERNAL_ID_PUBLIC_PATTERN = /\s+#{PUBIDLITERAL}\s+#{SYSTEMLITERAL}/um
         EXTERNAL_ID_SYSTEM_PATTERN  = /\s+#{SYSTEMLITERAL}/um
         PUBLIC_ID_PATTERN = /\s+#{PUBIDLITERAL}/um
@@ -894,8 +895,23 @@ module REXML
                 msg = "The 'xmlns' prefix must not be declared "+
                   "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
                 raise REXML::ParseException.new( msg, @source, self)
+              elsif value == Private::XML_PREFIXED_NAMESPACE
+                msg = "Only the 'xml' prefix may be bound to the XML namespace "+
+                  "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
+                raise REXML::ParseException.new( msg, @source, self )
+              elsif value == Private::XMLNS_PREFIXED_NAMESPACE
+                msg = "No prefix may be bound to the 'xmlns' namespace "+
+                  "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
+                raise REXML::ParseException.new( msg, @source, self )
               end
               add_namespace(local_part, value)
+            elsif prefix.nil? and local_part == "xmlns"
+              if value == Private::XML_PREFIXED_NAMESPACE or
+                  value == Private::XMLNS_PREFIXED_NAMESPACE
+                msg = "The default namespace must not be bound to #{value} "+
+                  "(http://www.w3.org/TR/REC-xml-names/#ns-decl)"
+                raise REXML::ParseException.new( msg, @source, self )
+              end
             elsif prefix
               prefixes << prefix unless prefix == "xml"
               prefixed_names << [prefix, local_part]
