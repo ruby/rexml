@@ -182,6 +182,58 @@ Last 80 unconsumed characters:
         end
         assert_equal("Undefined prefix x found", exception.to_s)
       end
+
+      def test_other_prefix_bound_to_xml_namespace
+        exception = assert_raise(REXML::ParseException) do
+          parse('<a xmlns:x="http://www.w3.org/XML/1998/namespace"/>')
+        end
+        assert_equal(<<-DETAIL.chomp, exception.to_s)
+Only the 'xml' prefix may be bound to the XML namespace (http://www.w3.org/TR/REC-xml-names/#ns-decl)
+Line: 1
+Position: 51
+Last 80 unconsumed characters:
+/>
+        DETAIL
+      end
+
+      def test_prefix_bound_to_xmlns_namespace
+        exception = assert_raise(REXML::ParseException) do
+          parse('<a xmlns:x="http://www.w3.org/2000/xmlns/"/>')
+        end
+        assert_equal(<<-DETAIL.chomp, exception.to_s)
+No prefix may be bound to the 'xmlns' namespace (http://www.w3.org/TR/REC-xml-names/#ns-decl)
+Line: 1
+Position: 44
+Last 80 unconsumed characters:
+/>
+        DETAIL
+      end
+
+      def test_default_namespace_bound_to_xml_namespace
+        exception = assert_raise(REXML::ParseException) do
+          parse('<a xmlns="http://www.w3.org/XML/1998/namespace"/>')
+        end
+        assert_equal(<<-DETAIL.chomp, exception.to_s)
+The default namespace must not be bound to http://www.w3.org/XML/1998/namespace (http://www.w3.org/TR/REC-xml-names/#ns-decl)
+Line: 1
+Position: 49
+Last 80 unconsumed characters:
+/>
+        DETAIL
+      end
+
+      def test_default_namespace_bound_to_xmlns_namespace
+        exception = assert_raise(REXML::ParseException) do
+          parse('<a xmlns="http://www.w3.org/2000/xmlns/"/>')
+        end
+        assert_equal(<<-DETAIL.chomp, exception.to_s)
+The default namespace must not be bound to http://www.w3.org/2000/xmlns/ (http://www.w3.org/TR/REC-xml-names/#ns-decl)
+Line: 1
+Position: 42
+Last 80 unconsumed characters:
+/>
+        DETAIL
+      end
     end
 
     def test_attributes_with_valid_spacing
