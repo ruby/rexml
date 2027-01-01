@@ -67,5 +67,30 @@ module REXMLTests
                     {"xml:lang" => "ja", "lang" => "ja"}],
                    p)
     end
+
+    def test_invalid_byte_sequence_in_processing_instruction
+      parser = REXML::Parsers::BaseParser.new("<?p \xFF?><a/>")
+      error = assert_raise(REXML::ParseException) do
+        parser.pull
+      end
+      assert_kind_of(ArgumentError, error.continued_exception)
+    end
+
+    def test_invalid_byte_sequence_in_comment
+      parser = REXML::Parsers::BaseParser.new("<!--\xFF--><a/>")
+      assert_raise(REXML::ParseException) do
+        parser.pull
+      end
+    end
+
+    def test_unknown_encoding_name
+      source = "<?xml version='1.0' encoding='unknown'?><a/>"
+      parser = REXML::Parsers::BaseParser.new(source)
+      error = assert_raise(REXML::ParseException) do
+        parser.pull
+      end
+      assert_equal("Bad encoding name unknown",
+                   error.continued_exception.message)
+    end
   end
 end
