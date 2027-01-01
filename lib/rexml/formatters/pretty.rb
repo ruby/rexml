@@ -73,7 +73,8 @@ module REXML
             output << "\n"
             @level += @indentation
             node.children.each { |child|
-              next if child.kind_of?(Text) and child.to_s.strip.length == 0
+              next if child.kind_of?(Text) and !child.kind_of?(CData) and
+                child.to_s.strip.length == 0
               write( child, output )
               output << "\n"
             }
