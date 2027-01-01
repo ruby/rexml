@@ -68,8 +68,7 @@ module REXML
       def peek depth=0
         if @my_stack.length <= depth
           (depth - @my_stack.length + 1).times {
-            e = PullEvent.new(@parser.pull)
-            @my_stack.push(e)
+            @my_stack.push(pull_new_event)
           }
         end
         @my_stack[depth]
@@ -78,6 +77,20 @@ module REXML
       def pull
         return @my_stack.shift if @my_stack.length > 0
 
+        pull_new_event
+      end
+
+      def unshift token
+        @my_stack.unshift token
+      end
+
+      def reset
+        @parser.reset
+      end
+
+      private
+
+      def pull_new_event
         event = @parser.pull
         case event[0]
         when :entitydecl
@@ -87,14 +100,6 @@ module REXML
           event << unnormalized
         end
         PullEvent.new( event )
-      end
-
-      def unshift token
-        @my_stack.unshift token
-      end
-
-      def reset
-        @parser.reset
       end
     end
 
