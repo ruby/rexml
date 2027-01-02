@@ -1280,6 +1280,33 @@ EOL
     end
 
     # This is issue #40
+    def test_replace_child_with_sibling
+      root = Document.new("<r><a/><b/><c/></r>").root
+      a, b, c = root.children
+      root.replace_child(c, a)
+      assert_equal([[b, a], root, nil], [root.children, a.parent, c.parent])
+    end
+
+    def test_replace_child_with_itself
+      root = Document.new("<r><a/><b/></r>").root
+      a, b = root.children
+      root.replace_child(a, a)
+      assert_equal([[a, b], root], [root.children, a.parent])
+    end
+
+    def test_replace_with_sibling
+      root = Document.new("<r><a/><b/><c/></r>").root
+      a, b, c = root.children
+      a.replace_with(b)
+      assert_equal("<r><b/><c/></r>", root.to_s)
+    end
+
+    def test_elements_set_to_sibling
+      root = Document.new("<r><a/><b/><c/></r>").root
+      root.elements[2] = root.elements[1]
+      assert_equal("<r><a/><c/></r>", root.to_s)
+    end
+
     def test_replace_with
       old = '<doc>old<foo/>old</doc>'
       d = REXML::Document.new(old).root

@@ -130,6 +130,11 @@ module REXML
     # @param replacement the child to insert into the nodelist (must be a
     # Child)
     def replace_child( to_replace, replacement )
+      return self if to_replace.equal?( replacement )
+
+      # Remove the replacement from its current position so that it's moved
+      # rather than listed twice.
+      delete( replacement ) if replacement.parent.equal?( self ) and index( to_replace )
       @children.map! {|c| c.equal?( to_replace ) ? replacement : c }
       to_replace.parent = nil
       replacement.parent = self
