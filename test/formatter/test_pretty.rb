@@ -70,6 +70,11 @@ module REXMLTests
         assert_equal("<r>\n  #{prefix} b\n  c\n</r>",
                      format(document, width: 100_005))
       end
+
+      def test_whitespace_only_cdata
+        document = REXML::Document.new("<r><![CDATA[   ]]></r>")
+        assert_equal("<r>\n  <![CDATA[   ]]>\n</r>", format(document))
+      end
     end
   end
 end
