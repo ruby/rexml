@@ -190,6 +190,19 @@ Last 80 unconsumed characters:
       assert_equal("1", parse("<a b='1' ></a>").root.attributes["b"])
     end
 
+    def test_attribute_value_literal_whitespace_normalized
+      # XML 1.0 3.3.3: literal tab/newline/carriage-return in an
+      # attribute value is normalized to a space, but character
+      # references are preserved.
+      assert_equal("x y", parse("<a b='x\ny'/>").root.attributes["b"])
+      assert_equal("x y", parse("<a b='x\ty'/>").root.attributes["b"])
+      assert_equal("x y", parse("<a b='x\r\ny'/>").root.attributes["b"])
+      assert_equal("x y", parse("<a b='x\ry'/>").root.attributes["b"])
+      assert_equal("x\ny", parse("<a b='x&#10;y'/>").root.attributes["b"])
+      assert_equal("x\ty", parse("<a b='x&#9;y'/>").root.attributes["b"])
+      assert_equal("  x  y  ", parse("<a b='  x  y  '/>").root.attributes["b"])
+    end
+
     def test_restore_namespace_after_end_tag
       document = parse(<<~XML)
         <a xmlns:x="ns-uri-x" xmlns:y="ns-uri-y">

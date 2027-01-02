@@ -388,6 +388,9 @@ module REXML
               values.each do |attdef|
                 # ATTVALUE captures "..." and '...' in different groups.
                 val = attdef[6] || attdef[8]
+                # Default values are attribute values too: normalize
+                # literal whitespace as in parse_attributes.
+                val = val.gsub(/\r\n|[\t\r\n]/, " ") if val
                 pairs[attdef[0]] = val
                 if attdef[0] =~ /^xmlns:(.*)/
                   @namespaces[$1] = val
@@ -882,6 +885,11 @@ module REXML
             prefix = match[2]
             local_part = match[3]
             value = parse_attribute_value_with_equal(name)
+            # XML 1.0 3.3.3: literal whitespace (#x9, #xA, #xD) in an
+            # attribute value is normalized to a space. Character and
+            # entity references are still raw text here, so e.g. &#10;
+            # is preserved and expanded to a newline later.
+            value = value.gsub(/\r\n|[\t\r\n]/, " ")
             need_whitespace = !@source.skip_spaces
             if prefix == "xmlns"
               if local_part == "xml"

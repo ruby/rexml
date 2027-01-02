@@ -22,6 +22,11 @@ module REXMLTests
       assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED 'value'>").root.attributes["a"])
     end
 
+    def test_default_value_literal_whitespace_normalized
+      assert_equal("x y", parse("<!ATTLIST root a CDATA \"x\ny\">").root.attributes["a"])
+      assert_equal("x\ny", parse('<!ATTLIST root a CDATA "x&#10;y">').root.attributes["a"])
+    end
+
     def test_default_value_fixed_whitespace
       assert_equal("value", parse('<!ATTLIST root a CDATA #FIXED  "value">').root.attributes["a"])
       assert_equal("value", parse("<!ATTLIST root a CDATA #FIXED\n'value'>").root.attributes["a"])
