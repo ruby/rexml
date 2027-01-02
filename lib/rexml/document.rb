@@ -136,6 +136,7 @@ module REXML
       #d ? d.name : "UNDEFINED"
     end
     alias :name :expanded_name
+    alias :local_name :expanded_name
 
     # :call-seq:
     #   add(xml_decl) -> self
