@@ -84,13 +84,13 @@ In this example, +foo+ and +baz+ will have their whitespace compressed;
 
 Affects: +REXML::Element.new+.
 
-Use <tt>ignore_whitespace_nodes: :all</tt> to omit all whitespace-only elements.
+Use <tt>ignore_whitespace_nodes: :all</tt> to omit all whitespace-only text nodes.
 
 In this example, +bar+ has a text node, while nodes +foo+ and +baz+ do not:
 
   xml_string = '<root><foo>   </foo><bar> BAR </bar><baz>   </baz></root>'
   d = REXML::Document.new(xml_string, {ignore_whitespace_nodes: :all})
-  d.to_s # => "<root><foo> FOO </foo><bar/><baz> BAZ </baz></root>"
+  d.to_s # => "<root><foo/><bar> BAR </bar><baz/></root>"
   root = d.root   # => <root> ... </>
   foo = root[0]   # => <foo/>
   bar = root[1]   # => <bar> ... </>
