@@ -937,7 +937,7 @@
 
 
           <div class="method-source-code" id="method-c-matches-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 69</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 70</span>
 <span class="ruby-keyword">def</span> <span class="ruby-constant">Entity</span><span class="ruby-operator">::</span><span class="ruby-identifier">matches?</span> <span class="ruby-identifier">string</span>
   (<span class="ruby-constant">ENTITYDECL</span> <span class="ruby-operator">=~</span> <span class="ruby-identifier">string</span>) <span class="ruby-operator">==</span> <span class="ruby-value">0</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1006,6 +1006,7 @@
       <span class="ruby-keyword">else</span>
         <span class="ruby-ivar">@pubid</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">3</span>]
         <span class="ruby-ivar">@ref</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">4</span>]
+        <span class="ruby-ivar">@ndata</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">5</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">stream</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-value">6</span>
       <span class="ruby-keyword">end</span>
     <span class="ruby-keyword">else</span>
       <span class="ruby-ivar">@value</span> = <span class="ruby-identifier">stream</span>[<span class="ruby-value">2</span>]
@@ -1086,7 +1087,7 @@
 
 
           <div class="method-source-code" id="method-i-normalized-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 95</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 96</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">normalized</span>
   <span class="ruby-ivar">@value</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1135,7 +1136,7 @@
 
 
           <div class="method-source-code" id="method-i-to_s-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 129</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 130</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">to_s</span>
   <span class="ruby-identifier">rv</span> = <span class="ruby-operator">+</span><span class="ruby-string">&#39;</span><span class="ruby-string">&#39;</span>
   <span class="ruby-identifier">write</span> <span class="ruby-identifier">rv</span>
@@ -1186,7 +1187,7 @@
 
 
           <div class="method-source-code" id="method-i-unnormalized-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 75</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 76</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">unnormalized</span>(<span class="ruby-value">expanding:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-identifier">document</span>&amp;.<span class="ruby-identifier">record_entity_expansion</span>
 
@@ -1247,7 +1248,7 @@
 
 
           <div class="method-source-code" id="method-i-write-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 107</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/rexml/entity.rb, line 108</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">write</span> <span class="ruby-identifier">out</span>, <span class="ruby-identifier">indent</span>=-<span class="ruby-value">1</span>
   <span class="ruby-identifier">out</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-string">&#39;</span><span class="ruby-string">&lt;!ENTITY </span><span class="ruby-string">&#39;</span>
   <span class="ruby-identifier">out</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-string">&#39;</span><span class="ruby-string">% </span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@reference</span>
