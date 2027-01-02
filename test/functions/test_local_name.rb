@@ -49,6 +49,14 @@ module REXMLTests
       assert_equal("", REXML::Functions.local_name(children))
     end
 
+    def test_document
+      document = REXML::Document.new("<root/>")
+      assert_equal("", REXML::Functions.local_name([document]))
+      assert_equal("", REXML::XPath.first(document, "local-name(/)"))
+      assert_equal([document.root],
+                   REXML::XPath.match(document.root, "ancestor-or-self::node()[local-name()]"))
+    end
+
     def test_context
       document = REXML::Document.new("<root/>")
       REXML::Functions.context = {node: document.root}
