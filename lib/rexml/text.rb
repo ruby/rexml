@@ -31,7 +31,7 @@ module REXML
       (0x10000..0x10FFFF)
     ].freeze
 
-    VALID_XML_CHARS = Regexp.new('^['+
+    VALID_XML_CHARS = Regexp.new('\A['+
       VALID_CHAR.map { |item|
         case item
         when Integer
@@ -40,7 +40,7 @@ module REXML
           [item.first, '-'.ord, item.last].pack('UUU').force_encoding('utf-8')
         end
       }.join +
-    ']*$').freeze
+    ']*\z').freeze
 
     # Constructor
     # +arg+ if a String, the content is set to the String.  If a Text,
