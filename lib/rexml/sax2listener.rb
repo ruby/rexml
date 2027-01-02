@@ -1,9 +1,6 @@
 # frozen_string_literal: false
 module REXML
-  # A template for stream parser listeners.
-  # Note that the declarations (attlistdecl, elementdecl, etc) are trivially
-  # processed; REXML doesn't yet handle doctype entity declarations, so you
-  # have to parse them out yourself.
+  # A template for SAX2 parser listeners.
   # === Missing methods from SAX2
   #  ignorable_whitespace
   # === Methods extending SAX2
@@ -45,32 +42,34 @@ module REXML
     # @p uri the uri of the doctype, or nil.  EG, "bar"
     def doctype name, pub_sys, long_name, uri
     end
-    # If a doctype includes an ATTLIST declaration, it will cause this
-    # method to be called.  The content is the declaration itself, unparsed.
-    # EG, <!ATTLIST el attr CDATA #REQUIRED> will come to this method as "el
-    # attr CDATA #REQUIRED".  This is the same for all of the .*decl
-    # methods.
+    # Called for each ATTLIST declaration in a doctype.
+    # EG, <!ATTLIST el attr CDATA #REQUIRED other CDATA "x">
+    # @p element the element name.  EG, "el"
+    # @p pairs a Hash that maps each attribute name to its default
+    # value, or to nil when it has none.  EG, {"attr" => nil, "other" => "x"}
+    # @p contents the declaration as a String
     def attlistdecl(element, pairs, contents)
     end
     # <!ELEMENT ...>
     def elementdecl content
     end
     # <!ENTITY ...>
-    # The argument passed to this method is an array of the entity
-    # declaration.  It can be in a number of formats, but in general it
-    # returns (example, result):
+    # The argument is an array whose shape depends on the declaration. Each
+    # declaration below is followed by the array it gives:
     #  <!ENTITY % YN '"Yes"'>
     #  ["%", "YN", "\"Yes\""]
     #  <!ENTITY % YN 'Yes'>
     #  ["%", "YN", "Yes"]
-    #  <!ENTITY WhatHeSaid "He said %YN;">
-    #  ["WhatHeSaid", "He said %YN;"]
+    #  <!ENTITY WhatHeSaid "He said yes">
+    #  ["WhatHeSaid", "He said yes"]
     #  <!ENTITY open-hatch SYSTEM "http://www.textuality.com/boilerplate/OpenHatch.xml">
     #  ["open-hatch", "SYSTEM", "http://www.textuality.com/boilerplate/OpenHatch.xml"]
     #  <!ENTITY open-hatch PUBLIC "-//Textuality//TEXT Standard open-hatch boilerplate//EN" "http://www.textuality.com/boilerplate/OpenHatch.xml">
-    # ["open-hatch", "PUBLIC", "-//Textuality//TEXT Standard open-hatch boilerplate//EN", "http://www.textuality.com/boilerplate/OpenHatch.xml"]
+    #  ["open-hatch", "PUBLIC", "-//Textuality//TEXT Standard open-hatch boilerplate//EN", "http://www.textuality.com/boilerplate/OpenHatch.xml"]
     #  <!ENTITY hatch-pic SYSTEM "../grafix/OpenHatch.gif" NDATA gif>
     #  ["hatch-pic", "SYSTEM", "../grafix/OpenHatch.gif", "NDATA", "gif"]
+    #  <!ENTITY hatch-pic2 PUBLIC "-//Textuality//NOTATION open-hatch picture//EN" "../grafix/OpenHatch.gif" NDATA gif>
+    #  ["hatch-pic2", "PUBLIC", "-//Textuality//NOTATION open-hatch picture//EN", "../grafix/OpenHatch.gif", "NDATA", "gif"]
     def entitydecl declaration
     end
     # <!NOTATION ...>
