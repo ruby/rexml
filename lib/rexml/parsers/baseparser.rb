@@ -533,6 +533,9 @@ module REXML
         end
         # NOTE: The end of the method never runs, because it is unreachable.
         #       All branches of code above have explicit unconditional return or raise statements.
+      rescue ArgumentError => error
+        # Raised for an invalid byte sequence or an unknown encoding name.
+        raise REXML::ParseException.new( "Exception parsing", @source, self, error )
       end
       private :pull_event
 
