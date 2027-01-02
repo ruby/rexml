@@ -135,7 +135,7 @@ module REXML
       EXTERNAL_ID_SYSTEM = /\A\s*SYSTEM\s+#{SYSTEMLITERAL}\s*/um
       PUBLIC_ID = /\A\s*PUBLIC\s+#{PUBIDLITERAL}\s*/um
 
-      EREFERENCE = /&(?!#{NAME};)/
+      EREFERENCE = /&(?!(?:#{NAME}|#[0-9]+|#x[0-9a-fA-F]+);)/
 
       DEFAULT_ENTITIES = {
         'gt' => [/&gt;/, '&gt;', '>', />/].freeze,
