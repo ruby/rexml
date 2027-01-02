@@ -1280,6 +1280,16 @@ EOL
     end
 
     # This is issue #40
+    def test_replace_child_with_non_child
+      root = Document.new("<r><a><x/></a><b/></r>").root
+      a = root[0]
+      x = a[0]
+      replacement = Element.new("n")
+      assert_nil(root.replace_child(x, replacement))
+      assert_equal([a, nil, "<r><a><x/></a><b/></r>"],
+                   [x.parent, replacement.parent, root.to_s])
+    end
+
     def test_replace_with
       old = '<doc>old<foo/>old</doc>'
       d = REXML::Document.new(old).root

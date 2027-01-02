@@ -99,14 +99,15 @@ Use method {Parent#<<}[../../../../REXML/Parent.html#method-i-3C-3C]
 
 ==== Task: Replace a Child with Another Child
 
-Use method {Parent#replace}[../../../../REXML/Parent.html#method-i-replace]
+Use method {Parent#replace_child}[../../../../REXML/Parent.html#method-i-replace_child]
+to replace a child with another child:
 
   xml_string = '<root><a/><b/><c/></root>'
   d = REXML::Document.new(xml_string)
   d.root.children # => [<a/>, <b/>, <c/>]
   b = d.root[1]   # => <b/>
-  d.replace_child(b, REXML::Element.new('d'))
-  d.root.children # => [<a/>, <c/>]
+  d.root.replace_child(b, REXML::Element.new('d'))
+  d.root.children # => [<a/>, <d/>, <c/>]
 
 ==== Task: Replace Multiple Children with Another Child
 

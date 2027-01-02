@@ -125,11 +125,14 @@ module REXML
 
     alias :length :size
 
-    # Replaces one child with another, making sure the nodelist is correct
+    # Replaces one child with another, making sure the nodelist is correct.
+    # Does nothing and returns nil if to_replace is not a child of this parent.
     # @param to_replace the child to replace (must be a Child)
     # @param replacement the child to insert into the nodelist (must be a
     # Child)
     def replace_child( to_replace, replacement )
+      return nil unless index( to_replace )
+
       @children.map! {|c| c.equal?( to_replace ) ? replacement : c }
       to_replace.parent = nil
       replacement.parent = self
