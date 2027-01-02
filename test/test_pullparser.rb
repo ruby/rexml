@@ -365,5 +365,29 @@ module REXMLTests
         end
       end
     end
+
+    def test_peek_unnormalizes_text_with_declared_entity
+      source = <<~XML
+        <!DOCTYPE a [
+        <!ENTITY e "value">
+        ]><a>&e;</a>
+      XML
+      parser = REXML::Parsers::PullParser.new(source)
+      peeked = (0..4).collect {|depth| parser.peek(depth)}
+      assert_equal(["&e;", "value"], [peeked[4][0], peeked[4][1]])
+      5.times {|i| assert_same(peeked[i], parser.pull)}
+    end
+
+    def test_entity_declared_in_peeked_event
+      source = <<~XML
+        <!DOCTYPE a [
+        <!ENTITY e "value">
+        ]><a>&e;</a>
+      XML
+      parser = REXML::Parsers::PullParser.new(source)
+      parser.peek(1)
+      events = 5.times.collect {parser.pull}
+      assert_equal("value", events[4][1])
+    end
   end
 end
