@@ -269,6 +269,23 @@ Last 80 unconsumed characters:
       assert_equal("parameter.xml", entities["parameter"].ref)
     end
 
+    def test_unparsed_external_entity
+      source = <<~XML.chomp
+        <!DOCTYPE a [
+        <!NOTATION gif SYSTEM "viewer">
+        <!ENTITY system SYSTEM "system.gif" NDATA gif>
+        <!ENTITY public PUBLIC "-//EXAMPLE//TEXT public//EN" "public.gif" NDATA gif>
+        <!ENTITY % parameter PUBLIC "-//EXAMPLE//TEXT parameter//EN" "parameter.ent">
+        ]><a/>
+      XML
+      doc = REXML::Document.new(source)
+      entities = doc.doctype.entities
+      assert_equal("gif", entities["system"].ndata)
+      assert_equal("gif", entities["public"].ndata)
+      assert_nil(entities["parameter"].ndata)
+      assert_equal(source, doc.to_s)
+    end
+
     # Contributed (not only test, but bug fix!!) by Kouhei Sutou
     def test_entity_replacement
       source = %q{<!DOCTYPE foo [
