@@ -167,6 +167,20 @@ module REXMLTests
                    ])
     end
 
+    def test_constructor_with_doctype_parent
+      doc = REXML::Document.new("<!DOCTYPE a []><a>&e;</a>")
+      entity = REXML::Entity.new("e", "value", doc.doctype)
+      assert_same(entity, doc.doctype.entities["e"])
+      assert_equal("value", doc.root.text)
+    end
+
+    def test_constructor_from_event_with_doctype_parent
+      doc = REXML::Document.new("<!DOCTYPE a []><a>&e;</a>")
+      entity = REXML::Entity.new([:entitydecl, "e", "value"], nil, doc.doctype)
+      assert_same(entity, doc.doctype.entities["e"])
+      assert_equal("value", doc.root.text)
+    end
+
     def test_parameter_entity_reference_forbidden_by_internal_subset_in_parser
       source = '<!DOCTYPE root [ <!ENTITY % a "B" > <!ENTITY c "%a;" > ]><root/>'
       parser = REXML::Parsers::BaseParser.new(source)
